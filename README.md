@@ -1,20 +1,25 @@
-# Rodrigo Flores — Power BI portfolio (retro desktop)
+# rodrigofloresayala.com
 
-## See it on your computer
-Unzip the folder and double-click **index.html**. Keep all files together in the same folder:
+Static site, no build step. Vercel serves it as-is (Framework preset: Other).
 
-| File | What it is |
-|---|---|
-| index.html | the whole website |
-| me-pixel.jpg | pixel-art portrait (Welcome window) |
-| me.jpg | real photo (Start menu, Contact Me) |
-| cv.pdf | CV download |
+- index.html: page + all content. Everything you edit is in the SETTINGS block near the bottom.
+- css/style.css: base styles, unchanged.
+- css/site.css: portfolio styles (v3 additions at the bottom).
+- og-image.png (LinkedIn preview), favicon.png + apple-touch-icon.png (tab icon), img/rodrigo.jpg (photo).
+- CV link removed for now; add a cv.pdf and a link in the About section once the CV is updated.
 
-## Publish on Vercel
-1. Upload this folder to a new GitHub repository.
-2. vercel.com → Add New → Project → import the repo → Framework preset **Other** → Deploy.
-3. Later: Settings → Domains to add your own domain.
+## Settings to fill in (index.html, SETTINGS block)
 
-## Edit content
-Open index.html and look for the block marked **EDIT ME** (profile, experience, education, projects).
-Translations (ES / NL / PT) are in the `I18N` block right below it.
+- BOOKING_URL: your Cal.com / Calendly / Microsoft Bookings link. Empty = buttons jump to the contact form.
+- WEB3FORMS_KEY: free access key from web3forms.com (sends form messages to your inbox). Empty = form opens the visitor's email app.
+- PHOTO: add a square photo at img/rodrigo.jpg. Until then the initials show.
+- KVK / BTW: your numbers once registered; shown under the contact form.
+- DEMO.embedUrl: Power BI "Publish to web" link for the home-page demo.
+- REPORTS: extra reports for the Work page (Work tab is hidden for now; re-add the nav item and view to show it).
+- STEPS / FOUNDING: pricing text on the Solutions page.
+
+## Power BI embeds
+
+Use File > Embed report > Publish to web (public) in Power BI Service; paste the https://app.powerbi.com/view?r=... link.
+Publish to web is public to anyone with the link: only use made-up demo data, never client data.
+Your tenant admin setting "Publish to web" must be enabled. Add a mobile layout in Power BI Desktop for phone visitors.
