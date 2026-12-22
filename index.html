@@ -25,6 +25,7 @@
     <div class="wrap">
         <a class="brand" href="#top">Rodrigo Flores Ayala</a>
         <nav class="nav-links" aria-label="Sections">
+            <a class="nav-link" href="#portfolio">Portfolio</a>
             <a class="nav-link" href="#story">My story</a>
             <a href="mailto:contact@rodrigofloresayala.com">Contact</a>
             <a class="nav-li" href="https://www.linkedin.com/in/rodrigofloresayala" target="_blank" rel="noopener" aria-label="LinkedIn">
@@ -35,8 +36,17 @@
                 <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
                 <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
             </button>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel">
+                <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
         </nav>
     </div>
+    <nav class="menu-panel" id="menuPanel" aria-label="Menu" hidden>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#story">My story</a>
+        <a href="mailto:contact@rodrigofloresayala.com">Contact</a>
+    </nav>
 </header>
 
 <main id="top">
@@ -45,7 +55,7 @@
     <section class="hero">
         <div class="wrap">
             <div>
-                <span class="status"><i></i><span>Open to business control, business intelligence and financial reporting roles<span class="avail"><span class="dot"> · </span>Available from January 2027</span></span></span>
+                <span class="status"><i></i><span>Open to business control, business intelligence and financial reporting roles<span class="avail"><span class="dot"> · </span>Available from February 2027</span></span></span>
                 <p class="eyebrow">Finance &amp; Data · Amsterdam, the Netherlands</p>
                 <h1>Hi, I'm Rodrigo.</h1>
                 <div class="bio">
@@ -56,6 +66,7 @@
                         <svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
                         Download CV
                     </a>
+                    <a class="btn ghost" href="#portfolio"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Power BI portfolio</a>
                     <a class="btn ghost" href="mailto:contact@rodrigofloresayala.com"><svg class="btn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>Get in touch</a>
                 </div>
                 <p class="hero-mail"><a href="mailto:contact@rodrigofloresayala.com">contact@rodrigofloresayala.com</a> · Authorised to work in NL</p>
@@ -63,6 +74,49 @@
             <div class="portrait">
                 <img src="img/rodrigo.jpg" alt="Rodrigo Flores Ayala" width="900" height="900">
             </div>
+        </div>
+    </section>
+
+    <section class="portfolio-sec" id="portfolio" aria-labelledby="portfolioTitle">
+        <div class="wrap">
+            <div class="sec-head">
+                <h2 id="portfolioTitle">Power BI portfolio.</h2>
+                <p>Reports I build in Microsoft Fabric and Power BI, refreshed automatically from public data. From the economy, to industries, to a single company.</p>
+            </div>
+        </div>
+        <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI dashboards">
+        <div class="pf-track">
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/portfolio/macro.png" alt="Macro Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker">Macro Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
+                        <h3>Where is the economy?</h3>
+                        <p>Real GDP growth, inflation, interest rates, oil and FX for the US and euro area, with the business cycle at a glance.</p>
+                        <p class="pf-src">Power BI · Microsoft Fabric · FRED · ECB · IMF APIs</p>
+                    </div>
+                </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/portfolio/industry.png" alt="Industry Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker">Industry Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
+                        <h3>Which industries benefit or suffer?</h3>
+                        <p>Returns, risk and valuation for the 12 Fama–French industries, and how each one responds to GDP, interest rates and oil.</p>
+                        <p class="pf-src">Power BI · Microsoft Fabric · Fama–French · FRED</p>
+                    </div>
+                </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/portfolio/company.png" alt="Company Analyzer Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker">Company Analyzer <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
+                        <h3>How healthy is this company vs its peers?</h3>
+                        <p>Growth, DuPont profitability, free cash flow and earnings quality, compared with industry peers.</p>
+                        <p class="pf-src">Power BI · Microsoft Fabric · SEC EDGAR XBRL API</p>
+                    </div>
+                </a>
+        </div>
+        <button class="pf-btn prev" type="button" aria-label="Previous dashboard">‹</button>
+        <button class="pf-btn next" type="button" aria-label="Next dashboard">›</button>
+        <div class="car-dots pf-dots" aria-hidden="true"></div>
         </div>
     </section>
 
@@ -75,7 +129,7 @@
             <ol class="story">
             <li class="chapter now">
                 <span class="when">Today</span>
-                <div class="chapter-body"><div><h3>What's next</h3><p>Building <em>The Small Business Controller</em> and looking for my next role from January 2027.</p></div></div>
+                <div class="chapter-body"><div><h3>What's next</h3><p>Building <em>The Small Business Controller</em> and looking for my next role from February 2027.</p></div></div>
             </li>
             <li class="chapter has-img">
                 <span class="when">Since 2018</span>
@@ -152,6 +206,42 @@
 <script>
 const $ = id => document.getElementById(id);
 $("year").textContent = new Date().getFullYear();
+
+/* Mobile menu */
+const menuBtn = $("menuToggle"), menu = $("menuPanel");
+const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu"); document.body.classList.toggle("menu-open", open); };
+menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(menu.hidden); });
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
+addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu(false); });
+
+/* Power BI portfolio: paste the link to each live report page here, in this order */
+const REPORT_URLS = [
+  "",  /* Macro Monitor */
+  "",  /* Industry Monitor */
+  ""   /* Company Analyzer */
+];
+document.querySelectorAll(".pf-card").forEach((a, i) => {
+  if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
+  else { a.removeAttribute("href"); a.removeAttribute("target"); }
+});
+(() => {
+  const car = document.querySelector(".pf-car"); if (!car) return;
+  const track = car.querySelector(".pf-track"), cards = [...track.children], dots = car.querySelector(".pf-dots");
+  cards.forEach(() => dots.appendChild(document.createElement("span")));
+  const center = el => el.offsetLeft + el.offsetWidth / 2 - track.clientWidth / 2;
+  const current = () => { let best = 0, d = Infinity; cards.forEach((c, i) => { const x = Math.abs(center(c) - track.scrollLeft); if (x < d) { d = x; best = i; } }); return best; };
+  const go = (i, smooth = true) => track.scrollTo({ left: center(cards[Math.max(0, Math.min(cards.length - 1, i))]), behavior: smooth ? "smooth" : "auto" });
+  const sync = () => { const i = current(); cards.forEach((c, k) => c.classList.toggle("active", k === i)); [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+    car.querySelector(".prev").disabled = i === 0; car.querySelector(".next").disabled = i === cards.length - 1; };
+  car.querySelector(".prev").addEventListener("click", () => go(current() - 1));
+  car.querySelector(".next").addEventListener("click", () => go(current() + 1));
+  cards.forEach((c, i) => c.addEventListener("click", e => { if (!c.classList.contains("active")) { e.preventDefault(); go(i); } }));
+  track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
+  addEventListener("resize", () => go(current(), false));
+  go(1, false); sync();
+})();
 
 /* Photo carousels */
 document.querySelectorAll(".carousel").forEach(car => {
