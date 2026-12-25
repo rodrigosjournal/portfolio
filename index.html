@@ -241,7 +241,7 @@ document.querySelectorAll(".pf-card").forEach((a, i) => {
   cards.forEach((c, i) => c.addEventListener("click", e => { if (!c.classList.contains("active")) { e.preventDefault(); go(i); } }));
   track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
   addEventListener("resize", () => go(current(), false));
-  go(0, false); sync();
+  go(1, false); sync();  /* start on the middle card */
 })();
 
 /* Photo carousels */
