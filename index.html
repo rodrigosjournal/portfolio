@@ -96,12 +96,12 @@
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/portfolio/industry.png" alt="Industry Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-shot"><img src="img/industry-card.png" alt="Output of four US industries since 2016, from the Industry Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
                         <p class="pf-kicker">Industry Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
                         <h3>Which industries benefit or suffer?</h3>
-                        <p>Returns, risk and valuation for the 12 Fama–French industries, and how each one responds to GDP, interest rates and oil.</p>
-                        <p class="pf-src">Power BI · Fama–French · BEA, US Treasury, EIA</p>
+                        <p>How 14 US industries react when growth, interest rates or oil prices go up, and which have grown most.</p>
+                        <p class="pf-src">Power BI · official data from BEA, US Treasury and EIA</p>
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
@@ -220,7 +220,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 /* Power BI portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
   "macro.html",  /* Macro Monitor */
-  "",  /* Industry Monitor */
+  "industry.html",  /* Industry Monitor */
   ""   /* Company Analyzer */
 ];
 document.querySelectorAll(".pf-card").forEach((a, i) => {
