@@ -105,12 +105,12 @@
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/portfolio/company.png" alt="Company Analyzer Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-shot"><img src="img/company-card.png" alt="Return on equity of five US retailers, from the Company Analyzer Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
                         <p class="pf-kicker">Company Analyzer <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
                         <h3>How healthy is this company vs its peers?</h3>
-                        <p>Growth, DuPont profitability, free cash flow and earnings quality, compared with industry peers.</p>
-                        <p class="pf-src">Power BI · SEC EDGAR XBRL API</p>
+                        <p>25 US companies in 5 industries, compared with their peers on growth, margin, return on equity (DuPont) and free cash flow.</p>
+                        <p class="pf-src">Power BI · annual reports from the SEC</p>
                     </div>
                 </a>
         </div>
@@ -221,7 +221,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 const REPORT_URLS = [
   "macro.html",  /* Macro Monitor */
   "industry.html",  /* Industry Monitor */
-  ""   /* Company Analyzer */
+  "company.html"   /* Company Analyzer */
 ];
 document.querySelectorAll(".pf-card").forEach((a, i) => {
   if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
