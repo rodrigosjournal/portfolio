@@ -81,7 +81,7 @@
         <div class="wrap">
             <div class="sec-head">
                 <h2 id="portfolioTitle">Power BI portfolio.</h2>
-                <p>Reports I build in Power BI, refreshed automatically from public APIs. From the economy, to industries, to a single company.</p>
+                <p>Reports I build in Power BI with public data, from the economy to industries, banks and companies. Three of the four refresh automatically.</p>
             </div>
         </div>
         <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI dashboards">
@@ -102,6 +102,15 @@
                         <h3>Which industries benefit or suffer?</h3>
                         <p>How 14 US industries react when growth, interest rates or oil prices go up, and which have grown most.</p>
                         <p class="pf-src">Power BI · official data from BEA, US Treasury and EIA</p>
+                    </div>
+                </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/bank-card.png" alt="Net interest margin of ABN AMRO, ING and Rabobank since 2021, from the Bank Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker">Bank Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
+                        <h3>Who benefits when interest rates rise?</h3>
+                        <p>ABN AMRO, ING, Rabobank and four other Dutch banks, compared on capital, profit, costs, bad loans and interest margin.</p>
+                        <p class="pf-src">Power BI · official data from the EBA and ECB</p>
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
@@ -221,6 +230,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 const REPORT_URLS = [
   "macro.html",  /* Macro Monitor */
   "industry.html",  /* Industry Monitor */
+  "bank.html",  /* Bank Monitor */
   "company.html"   /* Company Analyzer */
 ];
 document.querySelectorAll(".pf-card").forEach((a, i) => {
@@ -241,7 +251,7 @@ document.querySelectorAll(".pf-card").forEach((a, i) => {
   cards.forEach((c, i) => c.addEventListener("click", e => { if (!c.classList.contains("active")) { e.preventDefault(); go(i); } }));
   track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
   addEventListener("resize", () => go(current(), false));
-  go(1, false); sync();  /* start on the middle card */
+  go(2, false); sync();  /* start on Bank Monitor (0 = first card) */
 })();
 
 /* Photo carousels */
