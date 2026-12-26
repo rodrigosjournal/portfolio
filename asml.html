@@ -45,7 +45,8 @@
         .learn { margin-top: 3rem; }
         .learn h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
         .learn .lead { margin: 0 0 1.1rem; color: var(--muted); max-width: 70ch; }
-        .pick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.1rem; }
+        .pick { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .picks { display: flex; flex-wrap: wrap; gap: 0.7rem 2rem; margin-bottom: 1.1rem; }
         .pick button { font: inherit; font-size: 0.92rem; font-weight: 500; padding: 0.45rem 1rem; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink); cursor: pointer; }
         .pick button[aria-pressed="true"] { background: #1429E1; border-color: #1429E1; color: #fff; }
         .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 0.7rem; align-items: stretch; }
@@ -72,7 +73,7 @@
             .cards { grid-template-columns: minmax(0, 1fr); }
             .steps { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
             .op { justify-self: center; line-height: 1; }
-            .try, .tryh { display: none; }
+            .try .wide { display: none; }
         }
     </style>
 </head>
@@ -131,8 +132,11 @@
 
   <section class="learn" aria-labelledby="learnTitle">
     <h2 id="learnTitle">Follow the calculation.</h2>
-    <p class="lead">Why does one company earn more on its owners' money than another? Multiply three numbers to find out. Choose a company:</p>
-    <div class="pick" id="pick" role="group" aria-label="Company"></div>
+    <p class="lead">Why does one company earn more on its owners' money than another? Multiply three numbers to find out. Choose a company and a year:</p>
+    <div class="picks">
+      <div class="pick" id="pick" role="group" aria-label="Company"></div>
+      <div class="pick" id="pickYear" role="group" aria-label="Financial year"></div>
+    </div>
     <ol class="steps">
       <li class="step"><span class="n">Step 1</span><h3>Net profit margin</h3><div class="big" id="s1">…</div><p>How much profit is left from sales?</p><p class="f">Net income ÷ sales<br><span id="f1"></span></p></li>
       <li class="op" aria-hidden="true">×</li>
@@ -144,9 +148,9 @@
     </ol>
     <h3 class="tryh">Now try it yourself</h3>
     <ol class="try">
-      <li>Compare two companies here. Which of the three numbers is most different?</li>
-      <li>In the report above, click that number at the top to see how it changed over the years.</li>
-      <li>Change the year. Is it still the biggest difference?</li>
+      <li>Compare two companies. Which of the three numbers is most different?</li>
+      <li>Change the year. Which number changed the most?</li>
+      <li class="wide">In the report above, click that number at the top to see it for all years.</li>
     </ol>
     <div class="ref">
       <p>The formulas and the use of average balances follow Lundholm and Sloan (2026, pp. 100, 103). Average = (start of the year + end of the year) ÷ 2. <span id="unit"></span></p>
@@ -187,15 +191,16 @@ $("full").href = REPORT_URL;
 showReport();
 $("year").textContent = new Date().getFullYear();
 
-/* Follow the calculation: latest year of each company, from the same data file as the report */
+/* Follow the calculation: last five years, from the same data file as the report */
 fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/asml/fact_annual.csv")
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(text => {
     const [head, ...lines] = text.trim().split(/\r?\n/).map(l => l.split(","));
     const rows = lines.map(l => Object.fromEntries(head.map((h, i) => [h, l[i]]))).filter(r => r.role !== "Customer");
-    const year = Math.max(...rows.filter(r => r.role === "ASML").map(r => +r.financial_year));
+    const years = rows.filter(r => r.role === "ASML").map(r => +r.financial_year).sort().slice(-5);
     const names = [...new Set(rows.map(r => r.company))].sort((a, b) => (b === "ASML") - (a === "ASML") || a.localeCompare(b));
-    const show = name => {
+    let name = "ASML", year = years[years.length - 1];
+    const show = () => {
       const at = y => rows.find(r => r.company === name && +r.financial_year === y), now = at(year), last = at(year - 1);
       const income = +now.net_income, sales = +now.revenue, assets = (+now.assets + +last.assets) / 2, equity = (+now.equity + +last.equity) / 2;
       const sign = now.currency === "EUR" ? "€" : "$", bn = v => sign + (v / 1000).toFixed(1) + " bn", pct = v => (v * 100).toFixed(1) + "%";
@@ -205,11 +210,14 @@ fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/
       $("s4").textContent = pct(income / equity); $("f4").textContent = bn(income) + " ÷ " + bn(equity);
       $("unit").textContent = "Figures: financial year " + year + ", from the SEC. Small differences come from rounding.";
       [...$("pick").children].forEach(b => b.setAttribute("aria-pressed", b.textContent === name));
+      [...$("pickYear").children].forEach(b => b.setAttribute("aria-pressed", +b.textContent === year));
     };
-    names.forEach(n => { const b = document.createElement("button"); b.type = "button"; b.textContent = n; b.addEventListener("click", () => show(n)); $("pick").append(b); });
-    show("ASML");
+    const button = (box, text, choose) => { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.addEventListener("click", () => { choose(); show(); }); $(box).append(b); };
+    names.forEach(n => button("pick", n, () => name = n));
+    years.forEach(y => button("pickYear", y, () => year = y));
+    show();
   })
-  .catch(() => document.querySelectorAll(".step .big, .pick").forEach(e => e.remove()));  /* no data: keep the formulas */
+  .catch(() => document.querySelectorAll(".step .big, .picks").forEach(e => e.remove()));  /* no data: keep the formulas */
 
 /* Mobile menu */
 const menuBtn = $("menuToggle"), menu = $("menuPanel");
