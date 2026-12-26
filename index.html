@@ -81,27 +81,18 @@
         <div class="wrap">
             <div class="sec-head">
                 <h2 id="portfolioTitle">Power BI portfolio.</h2>
-                <p>Reports I build in Power BI with public data, from the economy to industries, banks and companies. Three of the four refresh automatically.</p>
+                <p>Reports I build in Power BI with public data: ASML and its order cycle, and the largest Dutch banks.</p>
             </div>
         </div>
         <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI dashboards">
         <div class="pf-track">
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/macro-card.png" alt="US GDP growth chart from the Macro Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-shot"><img src="img/asml-card.png" alt="New orders for each euro of machines sold by ASML since 2018, from the ASML Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
-                        <p class="pf-kicker">Macro Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
-                        <h3>Where is the economy?</h3>
-                        <p>US growth, unemployment and the business cycle, with inflation and interest rates for the US and euro area, plus oil and FX.</p>
-                        <p class="pf-src">Power BI · official data from BEA, BLS, ECB, IMF and others</p>
-                    </div>
-                </a>
-                <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/industry-card.png" alt="Output of four US industries since 2016, from the Industry Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
-                    <div class="pf-info">
-                        <p class="pf-kicker">Industry Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
-                        <h3>Which industries benefit or suffer?</h3>
-                        <p>How 14 US industries react when growth, interest rates or oil prices go up, and which have grown most.</p>
-                        <p class="pf-src">Power BI · official data from BEA, US Treasury and EIA</p>
+                        <p class="pf-kicker">ASML Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
+                        <h3>What drives ASML's results?</h3>
+                        <p>ASML's return on equity against Applied Materials and Lam Research, the investment of its customers, and its order cycle since 2018.</p>
+                        <p class="pf-src">Power BI · company reports from the SEC, ECB and New York Fed</p>
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
@@ -111,15 +102,6 @@
                         <h3>Who benefits when interest rates rise?</h3>
                         <p>ABN AMRO, ING, Rabobank and four other Dutch banks, compared on capital, profit, costs, bad loans and interest margin.</p>
                         <p class="pf-src">Power BI · official data from the EBA and ECB</p>
-                    </div>
-                </a>
-                <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/company-card.png" alt="Return on equity of five US retailers, from the Company Analyzer Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
-                    <div class="pf-info">
-                        <p class="pf-kicker">Company Analyzer <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
-                        <h3>How healthy is this company vs its peers?</h3>
-                        <p>25 US companies in 5 industries, compared with their peers on growth, margin, return on equity (DuPont) and free cash flow.</p>
-                        <p class="pf-src">Power BI · annual reports from the SEC</p>
                     </div>
                 </a>
         </div>
@@ -228,10 +210,8 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 
 /* Power BI portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
-  "macro.html",  /* Macro Monitor */
-  "industry.html",  /* Industry Monitor */
-  "bank.html",  /* Bank Monitor */
-  "company.html"   /* Company Analyzer */
+  "asml.html",  /* ASML Monitor */
+  "bank.html"   /* Bank Monitor */
 ];
 document.querySelectorAll(".pf-card").forEach((a, i) => {
   if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
@@ -251,7 +231,7 @@ document.querySelectorAll(".pf-card").forEach((a, i) => {
   cards.forEach((c, i) => c.addEventListener("click", e => { if (!c.classList.contains("active")) { e.preventDefault(); go(i); } }));
   track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
   addEventListener("resize", () => go(current(), false));
-  go(2, false); sync();  /* start on Bank Monitor (0 = first card) */
+  go(0, false); sync();  /* start on ASML Monitor (0 = first card) */
 })();
 
 /* Photo carousels */
