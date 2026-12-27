@@ -97,7 +97,7 @@
     </div>
   </section>
 
-  <div class="cards">
+  <div class="cards" hidden>
     <section class="card"><h2>What it answers</h2><p>Which Dutch bank is the safest, the most profitable and the most efficient? And who benefits when interest rates rise?</p></section>
     <section class="card"><h2>How it works</h2><p>The official data of each bank is collected with GitHub Actions. Power BI reads the files and does the calculations in DAX. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data">See the code and data</a>.</p></section>
     <section class="card"><h2>Data sources</h2><p>The EU-wide transparency exercise of the European Banking Authority (EBA), and the deposit rate of the European Central Bank (ECB).</p></section>
@@ -107,12 +107,16 @@
     <h2 id="modelTitle">Behind the report.</h2>
     <p class="lead">The report has one fact table with all the bank numbers. Each row already holds the bank, the date and the metric, so the model needs no dimension tables and no relationships.</p>
     <h3>Tables</h3>
-    <div class="flat">
-      <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_bank</strong><span>One row per date, bank and metric</span><code>date · bank · metric · unit · value</code></div>
-      <div class="tbl fact"><span class="kind">Fact table</span><strong>ecb_rate</strong><span>The ECB deposit rate by date</span><code>date · rate</code></div>
-      <div class="tbl sel"><span class="kind">Selector tables</span><strong>bank_selector · period_selector · compare_selector</strong><span>Fill the buttons for bank, date and comparison period</span></div>
+    <div class="pbi">
+      <div class="sels five">
+        <div class="card-t fact"><h4><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.7h12M6 6v7.5"/></svg><span>fact_bank</span></h4><p>Fact</p><ul><li>bank</li><li>date</li><li>metric</li><li>metric_order</li><li>unit</li><li>value</li></ul></div>
+        <div class="card-t fact"><h4><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.7h12M6 6v7.5"/></svg><span>ecb_rate</span></h4><p>Fact</p><ul><li>date</li><li>rate</li></ul></div>
+        <div class="card-t sel"><h4><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.7h12M6 6v7.5"/></svg><span>bank_selector</span></h4><p>Selector</p><ul><li>bank</li></ul></div>
+        <div class="card-t sel"><h4><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.7h12M6 6v7.5"/></svg><span>period_selector</span></h4><p>Selector</p><ul><li>date</li><li>period</li></ul></div>
+        <div class="card-t sel"><h4><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.7h12M6 6v7.5"/></svg><span>compare_selector</span></h4><p>Selector</p><ul><li>comparison</li><li>months</li></ul></div>
+      </div>
     </div>
-    <p class="txt">The selector tables are not connected on purpose. A relationship would hide the other banks when one is chosen. Here DAX reads the choice, so the chosen bank can be compared with the rest.</p>
+    <p class="txt">There are no lines because the tables are not connected, on purpose. The selector tables fill the buttons. A relationship would hide the other banks when one is chosen. Here DAX reads the choice, so the chosen bank can be compared with the rest.</p>
     <h3>DAX code</h3>
     <p class="txt">The main calculations, copied from the Power BI model. Click a name to open or close the code.</p>
     <div class="dax">
