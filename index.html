@@ -94,6 +94,7 @@
                         <p class="pf-kicker"><span class="pf-tool">Power BI</span>Energy Cost Monitor <span class="pf-open">Open the report ↗</span></p>
                         <h3>When is electricity cheap in the Netherlands?</h3>
                         <p>The cheapest hours, today's and tomorrow's prices, and what your own use costs in a year. Updated twice a day.</p>
+                        <p class="pf-src" id="energyUpdate" hidden></p>
                         <p class="pf-src">Data: Bundesnetzagentur | SMARD.de and energy-charts.info</p>
                     </div>
                 </a>
@@ -246,6 +247,17 @@ document.querySelectorAll(".pf-card").forEach((a, i) => {
   addEventListener("resize", () => go(current(), false));
   go(0, false); sync();  /* start on the first card */
 })();
+
+/* Energy Cost Monitor card: when the data was last updated. Stays hidden if the file cannot be read */
+fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/energy/updated.csv")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => {
+    const [head, ...rows] = t.trim().split(/\r?\n/).map(l => l.split(",")), col = head.indexOf("updated_dutch_time");
+    const [day, time] = rows.map(x => x[col]).sort()[0].split(" ");
+    const date = new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(",", "");
+    const b = document.createElement("strong"); b.textContent = date + ", " + time;
+    $("energyUpdate").append("Last update: ", b); $("energyUpdate").hidden = false;
+  }).catch(() => {});
 
 /* Photo carousels */
 document.querySelectorAll(".carousel").forEach(car => {
