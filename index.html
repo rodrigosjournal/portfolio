@@ -86,7 +86,7 @@
                 <p>I start with a finance question and answer it with public data.</p>
             </div>
         </div>
-        <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI dashboards">
+        <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI and Excel projects">
         <div class="pf-track">
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
                     <div class="pf-shot"><img src="img/asml-card.png" alt="New orders for each euro of machines sold by ASML since 2018, from the ASML Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
@@ -106,9 +106,18 @@
                         <p class="pf-src">Power BI · official data from the EBA and ECB</p>
                     </div>
                 </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/value-card.png" alt="Net sales of ASML from 2018 to 2025, with the forecast for 2026 to 2029 still open" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker">ASML Valuation <span class="pill-wip">In progress</span><span class="pf-open">Open the analysis ↗</span></p>
+                        <h3>What is ASML worth?</h3>
+                        <p>My forecast of ASML's sales and profit for the coming years, and what that means for the value of one share.</p>
+                        <p class="pf-src">Excel · ASML annual reports · eVal model by Lundholm and Sloan</p>
+                    </div>
+                </a>
         </div>
-        <button class="pf-btn prev" type="button" aria-label="Previous dashboard">‹</button>
-        <button class="pf-btn next" type="button" aria-label="Next dashboard">›</button>
+        <button class="pf-btn prev" type="button" aria-label="Previous project">‹</button>
+        <button class="pf-btn next" type="button" aria-label="Next project">›</button>
         <div class="car-dots pf-dots" aria-hidden="true"></div>
         </div>
     </section>
@@ -212,7 +221,8 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 /* Power BI and Excel portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
   "asml.html",  /* ASML Monitor */
-  "bank.html"   /* Bank Monitor */
+  "bank.html",  /* Bank Monitor */
+  ""            /* ASML Valuation: add the link when it is ready */
 ];
 document.querySelectorAll(".pf-card").forEach((a, i) => {
   if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
