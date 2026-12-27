@@ -107,11 +107,11 @@
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/value-card.png" alt="Net sales of ASML from 2018 to 2025, with the forecast for 2026 to 2029 still open" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-shot"><img src="img/value-card.png" alt="Net sales of ASML from 2018 to 2025, and an example forecast for 2026 to 2029" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
-                        <p class="pf-kicker">ASML Valuation <span class="pill-wip">In progress</span><span class="pf-open">Open the analysis ↗</span></p>
+                        <p class="pf-kicker">ASML Valuation <span class="pill-wip keep">Example</span><span class="pf-open">Open the analysis ↗</span></p>
                         <h3>What is ASML worth?</h3>
-                        <p>My forecast of ASML's sales and profit for the coming years, and what that means for the value of one share.</p>
+                        <p>A forecast of ASML's sales and profit for the coming years, and what that means for the value of one share.</p>
                         <p class="pf-src">Excel · ASML annual reports · eVal model by Lundholm and Sloan</p>
                     </div>
                 </a>
@@ -222,7 +222,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 const REPORT_URLS = [
   "asml.html",  /* ASML Monitor */
   "bank.html",  /* Bank Monitor */
-  ""            /* ASML Valuation: add the link when it is ready */
+  "asml-value.html"  /* ASML Valuation: example */
 ];
 document.querySelectorAll(".pf-card").forEach((a, i) => {
   if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
