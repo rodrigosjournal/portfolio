@@ -198,8 +198,6 @@ html[data-theme="dark"] .nav-li svg { color: #70b5f9; }
 .bio { margin: 1.1rem 0 1.8rem; max-width: 40rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .bio p { margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
 .hero h1 { font-size: clamp(2.4rem, 4.6vw, 3.9rem); }
-.bio a.sbc { color: var(--blue); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.bio a.sbc:hover { color: var(--blue-dark); }
 
 /* ---------- Story timeline (centred line) ---------- */
 .story { list-style: none; margin: 0.5rem 0 0; padding: 0; position: relative; }
@@ -435,3 +433,5 @@ body.menu-open .nav { border-bottom-color: var(--line); box-shadow: 0 10px 24px 
 .rocket.small { display: none; }
 html[data-theme="dark"] .rocket { color: #45454f; }
 @media (max-width: 900px) { .rocket.wide { display: none; } .rocket.small { display: block; } }
+.bio { gap: 0.7rem; }
+.bio p.three { color: var(--ink); font-size: 1.25rem; font-weight: 500; letter-spacing: -0.01em; }
