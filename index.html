@@ -55,16 +55,6 @@
     <section class="hero">
         <div class="wrap">
             <div>
-                <svg class="rocket wide" width="1" height="1" aria-hidden="true" focusable="false">
-                    <defs><linearGradient id="trailA" gradientUnits="userSpaceOnUse" x1="-900" y1="0" x2="-250" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>
-                    <path class="trail" d="M-960 465H-150C-20 465 4 390 6 165" stroke="url(#trailA)"/>
-                    <g class="ship"><path d="M0-58C15-42 19-20 15 14H-15C-19-20-15-42 0-58ZM-10.5-37H10.5M-16-6-29 13V25L-14 14M16-6 29 13V25L14 14M-8 14-10 21H10L8 14M0-2V22"/><circle cy="-19" r="6.5"/><path class="fire" d="M-6 27V37M0 27V46M6 27V37"/></g>
-                </svg>
-                <svg class="rocket small" width="1" height="1" aria-hidden="true" focusable="false">
-                    <defs><linearGradient id="trailB" gradientUnits="userSpaceOnUse" x1="-330" y1="0" x2="-90" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs>
-                    <path class="trail" d="M-420-10C-150-10-62-22-52-84" stroke="url(#trailB)"/>
-                    <g class="ship"><path d="M0-58C15-42 19-20 15 14H-15C-19-20-15-42 0-58ZM-10.5-37H10.5M-16-6-29 13V25L-14 14M16-6 29 13V25L14 14M-8 14-10 21H10L8 14M0-2V22"/><circle cy="-19" r="6.5"/><path class="fire" d="M-6 27V37M0 27V46M6 27V37"/></g>
-                </svg>
                 <span class="status"><i></i><span>Open to business control, business intelligence and financial reporting roles<span class="avail"><span class="dot"> · </span>Available from February 2027</span></span></span>
                 <p class="eyebrow">Finance &amp; Data · Amsterdam, the Netherlands</p>
                 <h1>Hi, I'm Rodrigo.</h1>
@@ -282,39 +272,6 @@ window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
     try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
     sync();
   });
-})();
-</script>
-<script>
-/* Rocket: flies once along its trail when the page opens, then stays still */
-(function () {
-    var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function setUp(r) {
-        var t = r.querySelector(".trail"), ship = r.querySelector(".ship"), len, start = null, done = still ? 1 : 0;
-        function measure() {
-            var h = r.parentNode.offsetHeight + 24;
-            if (r.classList.contains("wide")) t.setAttribute("d", "M-960 " + h + "H-150C-20 " + h + " 4 " + (h - 50) + " 6 165");
-            len = t.getTotalLength();
-        }
-        function put() {
-            var d = len * done, a = t.getPointAtLength(Math.max(0, d - 2)), b = t.getPointAtLength(Math.max(2, d));
-            var turn = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90;
-            ship.setAttribute("transform", "translate(" + b.x + " " + b.y + ") rotate(" + turn + ") translate(0 -48)");
-            t.style.strokeDasharray = d + " " + (len + 10);
-        }
-        function step(now) {
-            if (start === null) start = now;
-            var k = Math.min(1, (now - start) / 3200);
-            done = 1 - Math.pow(1 - k, 3);
-            put();
-            if (k < 1) requestAnimationFrame(step);
-        }
-        measure(); put();
-        r.classList.add("on");
-        if (!still) requestAnimationFrame(step);
-        addEventListener("resize", function () { measure(); put(); });
-    }
-    function go() { document.querySelectorAll(".rocket").forEach(setUp); }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
 })();
 </script>
 </body>
