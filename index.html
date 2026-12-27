@@ -106,15 +106,6 @@
                         <p class="pf-src">Power BI · official data from the EBA and ECB</p>
                     </div>
                 </a>
-                <div class="pf-card pf-file">
-                    <a class="pf-shot" href="img/asml-valuation.png" target="_blank" rel="noopener" aria-label="Open the valuation picture in full size"><img src="img/value-card.png" alt="Valuation of ASML in Excel: sales forecast to 2036, the reasons behind it, and a value of 1,144 euros per share against a share price of 1,295 euros" width="1600" height="900" loading="lazy" onerror="this.remove()"></a>
-                    <div class="pf-info">
-                        <p class="pf-kicker">ASML Valuation <a class="pf-open" href="ASML_valuation.xlsx" download>Download the Excel ↓</a><a class="pf-open" href="img/asml-valuation.png" target="_blank" rel="noopener">Full size ↗</a></p>
-                        <h3>What is ASML worth?</h3>
-                        <p>About €1,144 per share, 12% below the price of 21 December 2026. The Excel has the full financial statements, cash flow, ratios, a credit check and four valuation methods.</p>
-                        <p class="pf-src">Excel · ASML annual reports · method by Lundholm and Sloan · not investment advice</p>
-                    </div>
-                </div>
         </div>
         <button class="pf-btn prev" type="button" aria-label="Previous project">‹</button>
         <button class="pf-btn next" type="button" aria-label="Next project">›</button>
@@ -223,7 +214,7 @@ const REPORT_URLS = [
   "asml.html",  /* ASML Monitor */
   "bank.html"   /* Bank Monitor */
 ];
-document.querySelectorAll("a.pf-card").forEach((a, i) => {
+document.querySelectorAll(".pf-card").forEach((a, i) => {
   if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
   else { a.removeAttribute("href"); a.removeAttribute("target"); }
 });
