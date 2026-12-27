@@ -150,6 +150,73 @@
     </div>
   </section>
 
+  <section class="model" aria-labelledby="modelTitle">
+    <h2 id="modelTitle">Behind the report.</h2>
+    <p class="lead">The report uses a star schema: fact tables hold the numbers, and dimension tables describe them. One row in a dimension table can match many rows in a fact table, so the numbers can be shown by company or by date.</p>
+    <h3>Tables</h3>
+    <ul class="rels">
+      <li class="rel">
+        <div class="tbl dim"><span class="kind">Dimension table</span><strong>dim_company</strong><span>One row per company, with its role</span><code>company</code></div>
+        <div class="join" role="img" aria-label="One to many, filters from dim_company to fact_annual"><b>1</b><i></i><b>∗</b></div>
+        <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_annual</strong><span>Yearly results, one row per company and financial year</span><code>company</code></div>
+      </li>
+      <li class="rel">
+        <div class="tbl dim"><span class="kind">Dimension table</span><strong>dim_date</strong><span>Calendar with year and quarter</span><code>date</code></div>
+        <div class="join" role="img" aria-label="One to many, filters from dim_date to fact_quarter"><b>1</b><i></i><b>∗</b></div>
+        <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_quarter</strong><span>ASML sales and orders, one row per quarter</span><code>quarter_end</code></div>
+      </li>
+      <li class="rel">
+        <div class="tbl dim"><span class="kind">Dimension table</span><strong>dim_date</strong><span>Calendar with year and quarter</span><code>date</code></div>
+        <div class="join" role="img" aria-label="One to many, filters from dim_date to fact_macro"><b>1</b><i></i><b>∗</b></div>
+        <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_macro</strong><span>Interest and exchange rates, one row per month and series</span><code>date</code></div>
+      </li>
+    </ul>
+    <p class="key"><b>1</b> = one row, <b>∗</b> = many rows. The arrow shows the filter direction. The name at the bottom of each box is the column that connects the tables.</p>
+    <p class="txt">The yearly results connect to the company only, not to the calendar. The companies close their books in different months, so the financial year stays a column in the fact table.</p>
+    <p class="txt"><code>company_selector</code>, <code>metric_selector</code>, <code>order_selector</code> and <code>year_selector</code> fill the buttons. They have no relationship on purpose: DAX reads the choice, so one company can be highlighted while the others stay visible.</p>
+    <h3>DAX code</h3>
+    <p class="txt">The main calculations, copied from the Power BI model. Click a name to open or close the code.</p>
+    <div class="dax">
+      <details open><summary><strong>Return on equity</strong><span>Multiplies the three numbers from “Follow the calculation” above.</span></summary><pre tabindex="0"><code>Net Profit Margin = <span class="fn">DIVIDE</span>(<span class="fn">SUM</span>(fact_annual[net_income]), [Total Revenue])
+
+Total Asset Turnover = <span class="fn">DIVIDE</span>([Total Revenue], [Average Assets])
+
+Total Leverage = <span class="fn">DIVIDE</span>([Average Assets], [Average Equity])
+
+Return on Equity = [Net Profit Margin] * [Total Asset Turnover] * [Total Leverage]</code></pre></details>
+      <details><summary><strong>Average equity</strong><span>Averages the start and the end of the year. It stays empty if one of them is missing. Average assets works the same way.</span></summary><pre tabindex="0"><code>Average Equity =
+<span class="k">VAR</span> ThisYear = <span class="fn">MAX</span>(fact_annual[financial_year])
+<span class="k">VAR</span> StartValue = <span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(fact_annual[equity]), <span class="fn">ALL</span>(fact_annual[financial_year]), fact_annual[financial_year] = ThisYear - 1)
+<span class="k">VAR</span> EndValue = <span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(fact_annual[equity]), <span class="fn">ALL</span>(fact_annual[financial_year]), fact_annual[financial_year] = ThisYear)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>(StartValue) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(EndValue), (StartValue + EndValue) / 2)</code></pre></details>
+      <details><summary><strong>Return before nonrecurring items</strong><span>Takes out income that is not part of normal business, after tax.</span></summary><pre tabindex="0"><code>Nonrecurring After Tax =
+<span class="k">VAR</span> OtherIncome = <span class="fn">SUM</span>(fact_annual[pretax_income]) - <span class="fn">SUM</span>(fact_annual[ebit]) + <span class="fn">SUM</span>(fact_annual[interest_expense])
+<span class="k">VAR</span> TaxRate = <span class="fn">DIVIDE</span>(<span class="fn">SUM</span>(fact_annual[income_tax]), <span class="fn">SUM</span>(fact_annual[pretax_income]))
+<span class="k">RETURN</span>
+  OtherIncome * (1 - TaxRate)
+
+Return Before Nonrecurring = <span class="fn">DIVIDE</span>(<span class="fn">SUM</span>(fact_annual[net_income]) - [Nonrecurring After Tax], [Average Equity])</code></pre></details>
+      <details><summary><strong>Book-to-bill</strong><span>New orders divided by systems sold. Above 1 means ASML receives more orders than it sells.</span></summary><pre tabindex="0"><code>Net Bookings = <span class="fn">DIVIDE</span>(<span class="fn">SUM</span>(fact_quarter[net_bookings]), 1000)
+
+System Sales = <span class="fn">DIVIDE</span>(<span class="fn">SUM</span>(fact_quarter[system_sales]), 1000)
+
+Book-to-Bill = <span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>([Net Bookings]), <span class="fn">DIVIDE</span>([Net Bookings], [System Sales]))</code></pre></details>
+      <details><summary><strong>Change the chart with one click</strong><span>Reads which number was clicked and shows that measure.</span></summary><pre tabindex="0"><code>Metric Value =
+<span class="fn">IF</span>(
+  <span class="k">NOT</span> <span class="fn">ISBLANK</span>([Total Revenue]) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>([Average Equity]),
+  <span class="fn">SWITCH</span>(
+    <span class="fn">SELECTEDVALUE</span>(metric_selector[metric], <span class="s">"Return on equity"</span>),
+    <span class="s">"Return on equity"</span>, [Return on Equity],
+    <span class="s">"Net profit margin"</span>, [Net Profit Margin],
+    <span class="s">"Total asset turnover"</span>, [Total Asset Turnover],
+    <span class="s">"Total leverage"</span>, [Total Leverage],
+    <span class="s">"Before nonrecurring items"</span>, [Return Before Nonrecurring]
+  )
+)</code></pre></details>
+    </div>
+  </section>
+
   <p class="note">ASML stopped publishing quarterly bookings after the fourth quarter of 2025, so the order history ends there. Sales and gross margin continue. Customer investment is yearly and in each company’s own currency. Return on equity, asset turnover and leverage use average balances. The companies, institutions and authors named here do not endorse this project. Nothing here is investment advice.</p>
 </main>
 

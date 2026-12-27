@@ -103,6 +103,44 @@
     <section class="card"><h2>Data sources</h2><p>The EU-wide transparency exercise of the European Banking Authority (EBA), and the deposit rate of the European Central Bank (ECB).</p></section>
   </div>
 
+  <section class="model" aria-labelledby="modelTitle">
+    <h2 id="modelTitle">Behind the report.</h2>
+    <p class="lead">The report has one fact table with all the bank numbers. Each row already holds the bank, the date and the metric, so the model needs no dimension tables and no relationships.</p>
+    <h3>Tables</h3>
+    <div class="flat">
+      <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_bank</strong><span>One row per date, bank and metric</span><code>date · bank · metric · unit · value</code></div>
+      <div class="tbl fact"><span class="kind">Fact table</span><strong>ecb_rate</strong><span>The ECB deposit rate by date</span><code>date · rate</code></div>
+      <div class="tbl sel"><span class="kind">Selector tables</span><strong>bank_selector · period_selector · compare_selector</strong><span>Fill the buttons for bank, date and comparison period</span></div>
+    </div>
+    <p class="txt">The selector tables are not connected on purpose. A relationship would hide the other banks when one is chosen. Here DAX reads the choice, so the chosen bank can be compared with the rest.</p>
+    <h3>DAX code</h3>
+    <p class="txt">The main calculations, copied from the Power BI model. Click a name to open or close the code.</p>
+    <div class="dax">
+      <details open><summary><strong>Value on the chosen date</strong><span>Uses the chosen date, or the newest date if nothing is chosen.</span></summary><pre tabindex="0"><code>Chosen Date = <span class="fn">SELECTEDVALUE</span>(period_selector[date], <span class="fn">CALCULATE</span>(<span class="fn">MAX</span>(fact_bank[date]), <span class="fn">ALL</span>(fact_bank)))
+
+Latest Value =
+<span class="k">VAR</span> ChosenDate = [Chosen Date]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(<span class="fn">AVERAGE</span>(fact_bank[value]), fact_bank[date] = ChosenDate)</code></pre></details>
+      <details><summary><strong>Median of the other banks</strong><span>The middle value of all banks except the chosen one.</span></summary><pre tabindex="0"><code>Selected Bank = <span class="fn">SELECTEDVALUE</span>(bank_selector[bank], <span class="s">"ABN AMRO"</span>)
+
+Other Banks Median =
+<span class="k">VAR</span> ChosenBank = [Selected Bank]
+<span class="k">VAR</span> OtherBanks = <span class="fn">FILTER</span>(<span class="fn">ALL</span>(fact_bank[bank]), fact_bank[bank] &lt;&gt; ChosenBank &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>([Latest Value]))
+<span class="k">RETURN</span>
+  <span class="fn">MEDIANX</span>(OtherBanks, [Latest Value])</code></pre></details>
+      <details><summary><strong>Change in net interest income</strong><span>Compares the chosen bank with 12 months earlier, or another chosen period.</span></summary><pre tabindex="0"><code>Interest Income Change =
+<span class="k">VAR</span> ChosenBank = [Selected Bank]
+<span class="k">VAR</span> MonthsBack = <span class="fn">SELECTEDVALUE</span>(compare_selector[months], 12)
+<span class="k">VAR</span> ThisDate = <span class="fn">MAX</span>(fact_bank[date])
+<span class="k">VAR</span> EarlierDate = <span class="fn">EDATE</span>(ThisDate, -MonthsBack)
+<span class="k">VAR</span> LatestValue = <span class="fn">CALCULATE</span>(<span class="fn">AVERAGE</span>(fact_bank[value]), <span class="fn">ALL</span>(fact_bank), fact_bank[metric] = <span class="s">"Net interest income"</span>, fact_bank[bank] = ChosenBank, fact_bank[date] = ThisDate)
+<span class="k">VAR</span> EarlierValue = <span class="fn">CALCULATE</span>(<span class="fn">AVERAGE</span>(fact_bank[value]), <span class="fn">ALL</span>(fact_bank), fact_bank[metric] = <span class="s">"Net interest income"</span>, fact_bank[bank] = ChosenBank, fact_bank[date] = EarlierDate)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>(LatestValue) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(EarlierValue), (LatestValue / EarlierValue - 1) * 100)</code></pre></details>
+    </div>
+  </section>
+
   <p class="note">The data covers December 2021 to June 2025 and is final, because the EBA ended this series. The net interest margin is an estimate: net interest income divided by average total assets. Banks can calculate their ratios differently in their own reports. I was an intern at Rabobank until May 2026; this project uses only public data. The EBA, the ECB and the banks named here do not endorse this project. Nothing here is investment advice.</p>
 </main>
 

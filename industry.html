@@ -104,6 +104,36 @@
     <section class="card"><h2>Data sources</h2><p>BEA for industry output and GDP, US Treasury for the 10-year interest rate and EIA for the oil price.</p></section>
   </div>
 
+  <section class="model" aria-labelledby="modelTitle">
+    <h2 id="modelTitle">Behind the report.</h2>
+    <p class="lead">The report has one fact table with all the industry numbers. Each row already holds the industry, the quarter and the indicator, so the model needs no dimension tables and no relationships.</p>
+    <h3>Tables</h3>
+    <div class="flat">
+      <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_industry</strong><span>One row per quarter, industry and indicator</span><code>date · industry · growth · output_index · indicator · direction</code></div>
+      <div class="tbl sel"><span class="kind">Selector table</span><strong>period_selector</strong><span>Fills the buttons for the number of years</span></div>
+    </div>
+    <p class="txt">The selector table is not connected on purpose: DAX reads the chosen period and moves the starting point of the chart.</p>
+    <h3>DAX code</h3>
+    <p class="txt">The main calculations, copied from the Power BI model. Click a name to open or close the code.</p>
+    <div class="dax">
+      <details open><summary><strong>Impact of an indicator</strong><span>Compares growth in quarters when the indicator went up with quarters when it went down. The median keeps extreme quarters, such as 2020, from deciding the result.</span></summary><pre tabindex="0"><code>Growth When Up = <span class="fn">CALCULATE</span>(<span class="fn">MEDIAN</span>(fact_industry[growth]), fact_industry[direction] = <span class="s">"Up"</span>)
+
+Growth When Down = <span class="fn">CALCULATE</span>(<span class="fn">MEDIAN</span>(fact_industry[growth]), fact_industry[direction] = <span class="s">"Down"</span>)
+
+Impact = [Growth When Up] - [Growth When Down]</code></pre></details>
+      <details><summary><strong>Growth since the start of the period</strong><span>Sets the first quarter of the chosen period to 100, so industries can be compared. Four industries show first, until you choose others.</span></summary><pre tabindex="0"><code>Output Index =
+<span class="k">VAR</span> YearsBack = <span class="fn">SELECTEDVALUE</span>(period_selector[years], 99)
+<span class="k">VAR</span> LatestQuarter = <span class="fn">CALCULATE</span>(<span class="fn">MAX</span>(fact_industry[date]), <span class="fn">ALL</span>(fact_industry))
+<span class="k">VAR</span> FirstQuarter = <span class="fn">CALCULATE</span>(<span class="fn">MIN</span>(fact_industry[date]), <span class="fn">ALL</span>(fact_industry), fact_industry[date] &gt;= <span class="fn">EDATE</span>(LatestQuarter, -12 * YearsBack))
+<span class="k">VAR</span> StartValue = <span class="fn">CALCULATE</span>(<span class="fn">AVERAGE</span>(fact_industry[output_index]), fact_industry[date] = FirstQuarter)
+<span class="k">VAR</span> NothingSelected = <span class="fn">COUNTROWS</span>(<span class="fn">ALLSELECTED</span>(fact_industry[industry])) = <span class="fn">COUNTROWS</span>(<span class="fn">ALL</span>(fact_industry[industry]))
+<span class="k">VAR</span> IsDefault = <span class="fn">SELECTEDVALUE</span>(fact_industry[industry]) <span class="k">IN</span> {<span class="s">"Information"</span>, <span class="s">"Mining, oil and gas"</span>, <span class="s">"Manufacturing"</span>, <span class="s">"Construction"</span>}
+<span class="k">VAR</span> IsVisible = <span class="fn">MAX</span>(fact_industry[date]) &gt;= FirstQuarter &amp;&amp; (IsDefault || <span class="k">NOT</span> NothingSelected)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(IsVisible, <span class="fn">DIVIDE</span>(<span class="fn">AVERAGE</span>(fact_industry[output_index]), StartValue) * 100)</code></pre></details>
+    </div>
+  </section>
+
   <p class="note">Growth is output after removing price changes, not profit or share price. The report shows what happened at the same time, not what caused it. None of the institutions named here endorses this project. Nothing here is investment advice.</p>
 </main>
 

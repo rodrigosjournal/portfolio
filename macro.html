@@ -104,6 +104,60 @@
     <section class="card"><h2>Data sources</h2><p>BEA, BLS, New York Fed, US Treasury, EIA, BIS, ECB, Eurostat and IMF. Recession dates from NBER.</p></section>
   </div>
 
+  <section class="model" aria-labelledby="modelTitle">
+    <h2 id="modelTitle">Behind the report.</h2>
+    <p class="lead">The report uses a star schema: the fact table holds the numbers, and dimension tables describe them. One row in a dimension table can match many rows in the fact table, so the numbers can be shown by series or by date.</p>
+    <h3>Tables</h3>
+    <ul class="rels">
+      <li class="rel">
+        <div class="tbl dim"><span class="kind">Dimension table</span><strong>dim_series</strong><span>One row per series: name, region, unit and source</span><code>series_id</code></div>
+        <div class="join" role="img" aria-label="One to many, filters from dim_series to fact_macro"><b>1</b><i></i><b>∗</b></div>
+        <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_macro</strong><span>All monthly and quarterly values, one row per date and series</span><code>series_id</code></div>
+      </li>
+      <li class="rel">
+        <div class="tbl dim"><span class="kind">Dimension table</span><strong>dim_date</strong><span>Calendar with year, quarter and US recessions</span><code>date</code></div>
+        <div class="join" role="img" aria-label="One to many, filters from dim_date to fact_macro"><b>1</b><i></i><b>∗</b></div>
+        <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_macro</strong><span>All monthly and quarterly values, one row per date and series</span><code>date</code></div>
+      </li>
+    </ul>
+    <p class="key"><b>1</b> = one row, <b>∗</b> = many rows. The arrow shows the filter direction. The name at the bottom of each box is the column that connects the tables.</p>
+    <p class="txt"><code>fact_forecast</code> holds the yearly IMF growth figures by region. It is yearly, so it is not connected to the monthly calendar.</p>
+    <p class="txt"><code>kpi_selector</code> and <code>period_selector</code> fill the buttons. They have no relationship on purpose: DAX reads the choice and picks the right series or period.</p>
+    <h3>DAX code</h3>
+    <p class="txt">The main calculations, copied from the Power BI model. Click a name to open or close the code.</p>
+    <div class="dax">
+      <details open><summary><strong>Latest value</strong><span>Finds the newest date with data, then returns that value.</span></summary><pre tabindex="0"><code>Latest Value =
+<span class="k">VAR</span> MaxDataDate = <span class="fn">MAX</span>(fact_macro[date])
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(fact_macro[value]), dim_date[date] = MaxDataDate)</code></pre></details>
+      <details><summary><strong>Inflation, year on year</strong><span>Compares the price index with the same month one year earlier. If a month is missing, the result stays empty.</span></summary><pre tabindex="0"><code>Value 12M Ago =
+<span class="k">VAR</span> MaxDataDate = <span class="fn">MAX</span>(fact_macro[date])
+<span class="k">VAR</span> MaxMonthIndex = <span class="fn">YEAR</span>(MaxDataDate) * 12 + <span class="fn">MONTH</span>(MaxDataDate)
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(fact_macro[value]), <span class="fn">REMOVEFILTERS</span>(dim_date), dim_date[month_index] = MaxMonthIndex - 12)
+
+Change 12M % =
+<span class="k">VAR</span> CurrentValue = [Latest Value]
+<span class="k">VAR</span> PriorValue = [Value 12M Ago]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>(CurrentValue) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(PriorValue), (<span class="fn">DIVIDE</span>(CurrentValue, PriorValue) - 1) * 100)
+
+US CPI YoY = <span class="fn">CALCULATE</span>([Change 12M %], dim_series[series_id] = <span class="s">"US_CPI"</span>)</code></pre></details>
+      <details><summary><strong>Real policy rate</strong><span>The central bank rate minus inflation. It helps to show if policy is tight or loose.</span></summary><pre tabindex="0"><code>Fed Funds = <span class="fn">CALCULATE</span>([Latest Value], dim_series[series_id] = <span class="s">"US_FEDFUNDS"</span>)
+
+US Real Policy Rate =
+<span class="k">VAR</span> PolicyRate = [Fed Funds]
+<span class="k">VAR</span> InflationRate = [US CPI YoY]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>(PolicyRate) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(InflationRate), PolicyRate - InflationRate)</code></pre></details>
+      <details><summary><strong>Yield curve</strong><span>The 10-year interest rate minus the 2-year rate, in basis points (100 = 1 percentage point).</span></summary><pre tabindex="0"><code>Yield Curve bp =
+<span class="k">VAR</span> LongYield = [US 10Y Yield]
+<span class="k">VAR</span> ShortYield = [US 2Y Yield]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>(LongYield) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(ShortYield), (LongYield - ShortYield) * 100)</code></pre></details>
+    </div>
+  </section>
+
   <p class="note">The New York Fed is not responsible for publication of the EFFR data by this project, does not sanction or endorse any particular republication, and has no liability for your use. EFFR data is subject to the Terms of Use posted at newyorkfed.org. None of the institutions named here endorses this project. Nothing here is investment advice.</p>
 </main>
 

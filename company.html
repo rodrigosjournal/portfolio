@@ -104,6 +104,45 @@
     <section class="card"><h2>Data sources</h2><p>Annual reports (10-K) from the US Securities and Exchange Commission (SEC), for the last 10 financial years.</p></section>
   </div>
 
+  <section class="model" aria-labelledby="modelTitle">
+    <h2 id="modelTitle">Behind the report.</h2>
+    <p class="lead">The report has one fact table with all the company numbers. Each row already holds the company, the industry, the year and the metric, so the model needs no dimension tables and no relationships.</p>
+    <h3>Tables</h3>
+    <div class="flat">
+      <div class="tbl fact"><span class="kind">Fact table</span><strong>fact_company</strong><span>One row per year, company and metric</span><code>year · company · industry · metric · unit · value</code></div>
+      <div class="tbl sel"><span class="kind">Selector tables</span><strong>company_selector · period_selector</strong><span>Fill the buttons for industry, company and number of years</span></div>
+    </div>
+    <p class="txt">The selector tables are not connected on purpose. A relationship would hide the peers when one company is chosen. Here DAX reads the choice, so the company can be compared with its peers.</p>
+    <h3>DAX code</h3>
+    <p class="txt">The main calculations, copied from the Power BI model. Click a name to open or close the code.</p>
+    <div class="dax">
+      <details open><summary><strong>Chosen company</strong><span>Reads the button and returns the values of that company.</span></summary><pre tabindex="0"><code>Selected Industry = <span class="fn">CALCULATE</span>(<span class="fn">SELECTEDVALUE</span>(company_selector[industry], <span class="s">"Retail"</span>), <span class="fn">ALL</span>(company_selector[company]))
+
+Selected Company =
+<span class="k">VAR</span> ChosenIndustry = [Selected Industry]
+<span class="k">VAR</span> FirstCompany = <span class="fn">CALCULATE</span>(<span class="fn">MIN</span>(company_selector[company]), <span class="fn">ALL</span>(company_selector), company_selector[industry] = ChosenIndustry)
+<span class="k">RETURN</span>
+  <span class="fn">SELECTEDVALUE</span>(company_selector[company], FirstCompany)
+
+Chosen company =
+<span class="k">VAR</span> ChosenCompany = [Selected Company]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(<span class="fn">AVERAGE</span>(fact_company[value]), fact_company[company] = ChosenCompany)</code></pre></details>
+      <details><summary><strong>Peer median</strong><span>The middle value of the other companies in the same industry.</span></summary><pre tabindex="0"><code>Peer median =
+<span class="k">VAR</span> ChosenIndustry = [Selected Industry]
+<span class="k">VAR</span> ChosenCompany = [Selected Company]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(<span class="fn">MEDIAN</span>(fact_company[value]), fact_company[industry] = ChosenIndustry, fact_company[company] &lt;&gt; ChosenCompany)</code></pre></details>
+      <details><summary><strong>Median over several years</strong><span>Shows a company only if it has data for every year in the chosen period.</span></summary><pre tabindex="0"><code>Metric Value =
+<span class="k">VAR</span> YearsBack = <span class="fn">SELECTEDVALUE</span>(period_selector[years], 1)
+<span class="k">VAR</span> NewestYear = <span class="fn">CALCULATE</span>(<span class="fn">MAX</span>(fact_company[year]), <span class="fn">ALL</span>(fact_company))
+<span class="k">VAR</span> YearsFound = <span class="fn">CALCULATE</span>(<span class="fn">DISTINCTCOUNT</span>(fact_company[year]), fact_company[year] &gt; NewestYear - YearsBack)
+<span class="k">VAR</span> IsVisible = <span class="fn">MAX</span>(fact_company[industry]) = [Selected Industry] &amp;&amp; YearsFound = YearsBack
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(IsVisible, <span class="fn">CALCULATE</span>(<span class="fn">MEDIAN</span>(fact_company[value]), fact_company[year] &gt; NewestYear - YearsBack))</code></pre></details>
+    </div>
+  </section>
+
   <p class="note">Peers are the other four companies in the same industry group, chosen for this project. Free cash flow is operating cash minus capital spending. The SEC and the companies named here do not endorse this project. Nothing here is investment advice.</p>
 </main>
 
