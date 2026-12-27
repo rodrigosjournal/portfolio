@@ -106,15 +106,15 @@
                         <p class="pf-src">Power BI · official data from the EBA and ECB</p>
                     </div>
                 </a>
-                <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/value-card.png" alt="Net sales of ASML from 2018 to 2025, and an example forecast for 2026 to 2029" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                <div class="pf-card pf-file">
+                    <a class="pf-shot" href="img/asml-valuation.png" target="_blank" rel="noopener" aria-label="Open the valuation picture in full size"><img src="img/value-card.png" alt="Valuation of ASML in Excel: sales forecast to 2036, the reasons behind it, and a value of 1,144 euros per share against a share price of 1,295 euros" width="1600" height="900" loading="lazy" onerror="this.remove()"></a>
                     <div class="pf-info">
-                        <p class="pf-kicker">ASML Valuation <span class="pill-wip keep">Example</span><span class="pf-open">Open the analysis ↗</span></p>
+                        <p class="pf-kicker">ASML Valuation <a class="pf-open" href="ASML_valuation.xlsx" download>Download the Excel ↓</a><a class="pf-open" href="img/asml-valuation.png" target="_blank" rel="noopener">Full size ↗</a></p>
                         <h3>What is ASML worth?</h3>
-                        <p>A forecast of ASML's sales and profit for the coming years, and what that means for the value of one share.</p>
-                        <p class="pf-src">Excel · ASML annual reports · eVal model by Lundholm and Sloan</p>
+                        <p>About €1,144 per share, 12% below the price of 21 December 2026. The Excel shows the forecast, the reasons and three stories.</p>
+                        <p class="pf-src">Excel · ASML annual reports · method by Lundholm and Sloan · not investment advice</p>
                     </div>
-                </a>
+                </div>
         </div>
         <button class="pf-btn prev" type="button" aria-label="Previous project">‹</button>
         <button class="pf-btn next" type="button" aria-label="Next project">›</button>
@@ -221,10 +221,9 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 /* Power BI and Excel portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
   "asml.html",  /* ASML Monitor */
-  "bank.html",  /* Bank Monitor */
-  "asml-value.html"  /* ASML Valuation: example */
+  "bank.html"   /* Bank Monitor */
 ];
-document.querySelectorAll(".pf-card").forEach((a, i) => {
+document.querySelectorAll("a.pf-card").forEach((a, i) => {
   if (REPORT_URLS[i]) { a.href = REPORT_URLS[i]; a.classList.add("live"); }
   else { a.removeAttribute("href"); a.removeAttribute("target"); }
 });
