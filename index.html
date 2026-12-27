@@ -89,6 +89,16 @@
         <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI and Excel projects">
         <div class="pf-track">
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/energy-card.png" alt="Average electricity price in the Netherlands for each month and hour of 2026, cheapest around 13:00, from the Energy Cost Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker"><span class="pf-tool">Power BI</span>Energy Cost Monitor <span class="pf-open">Open the report ↗</span></p>
+                        <h3>When is electricity cheap in the Netherlands?</h3>
+                        <p>The cheapest hours, today's and tomorrow's prices, and what your own use costs in a year. Updated twice a day.</p>
+                        <p class="pf-src">Data: Bundesnetzagentur | SMARD.de and energy-charts.info</p>
+                    </div>
+                </a>
+                <!-- ASML Monitor and Bank Monitor are hidden for now. Remove the word "hidden" to show them again -->
+                <a class="pf-card" hidden href="#" target="_blank" rel="noopener">
                     <div class="pf-shot"><img src="img/asml-card.png" alt="New orders for each euro of machines sold by ASML since 2018, from the ASML Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
                         <p class="pf-kicker"><span class="pf-tool">Power BI</span>ASML Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
@@ -97,7 +107,7 @@
                         <p class="pf-src">Data: SEC company reports, ECB and New York Fed</p>
                     </div>
                 </a>
-                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                <a class="pf-card" hidden href="#" target="_blank" rel="noopener">
                     <div class="pf-shot"><img src="img/bank-card.png" alt="Net interest margin of ABN AMRO, ING and Rabobank since 2021, from the Bank Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
                         <p class="pf-kicker"><span class="pf-tool">Power BI</span>Bank Monitor <span class="pill-wip">In progress</span><span class="pf-open">Open the report ↗</span></p>
@@ -211,6 +221,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 
 /* Power BI and Excel portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
+  "energy.html",  /* Energy Cost Monitor */
   "asml.html",  /* ASML Monitor */
   "bank.html"   /* Bank Monitor */
 ];
@@ -220,7 +231,8 @@ document.querySelectorAll(".pf-card").forEach((a, i) => {
 });
 (() => {
   const car = document.querySelector(".pf-car"); if (!car) return;
-  const track = car.querySelector(".pf-track"), cards = [...track.children], dots = car.querySelector(".pf-dots");
+  const track = car.querySelector(".pf-track"), cards = [...track.children].filter(c => !c.hidden), dots = car.querySelector(".pf-dots");
+  dots.hidden = cards.length < 2;
   cards.forEach(() => dots.appendChild(document.createElement("span")));
   const center = el => el.offsetLeft + el.offsetWidth / 2 - track.clientWidth / 2;
   const current = () => { let best = 0, d = Infinity; cards.forEach((c, i) => { const x = Math.abs(center(c) - track.scrollLeft); if (x < d) { d = x; best = i; } }); return best; };
@@ -232,7 +244,7 @@ document.querySelectorAll(".pf-card").forEach((a, i) => {
   cards.forEach((c, i) => c.addEventListener("click", e => { if (!c.classList.contains("active")) { e.preventDefault(); go(i); } }));
   track.addEventListener("scroll", () => requestAnimationFrame(sync), { passive: true });
   addEventListener("resize", () => go(current(), false));
-  go(0, false); sync();  /* start on ASML Monitor (0 = first card) */
+  go(0, false); sync();  /* start on the first card */
 })();
 
 /* Photo carousels */

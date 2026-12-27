@@ -23,3 +23,8 @@ Static site, no build step. Vercel serves it as-is (Framework preset: Other).
 Use File > Embed report > Publish to web (public) in Power BI Service; paste the https://app.powerbi.com/view?r=... link.
 Publish to web is public to anyone with the link: only use made-up demo data, never client data.
 Your tenant admin setting "Publish to web" must be enabled. Add a mobile layout in Power BI Desktop for phone visitors.
+
+## Energy Cost Monitor
+
+- energy.html: report page. On phones it shows live prices from data/energy/latest.csv in the powerbi-portfolio-data repository, instead of the Power BI report.
+- The ASML Monitor and Bank Monitor cards on index.html are hidden with the "hidden" attribute. Their pages still work.
