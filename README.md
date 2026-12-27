@@ -26,5 +26,6 @@ Your tenant admin setting "Publish to web" must be enabled. Add a mobile layout 
 
 ## Energy Cost Monitor
 
-- energy.html: report page. On phones it shows live prices from data/energy/latest.csv in the powerbi-portfolio-data repository, instead of the Power BI report.
+- energy.html: report page. On phones it shows one picture and asks to open the page on a laptop, until there is a mobile version. A first version with live prices is in the git history (commit 92c7d9b).
+- img/energy-model.png: screenshot of the model view in Power BI. The measures on the page are the same as in model/energy/measures.tmdl of the data repository.
 - The ASML Monitor and Bank Monitor cards on index.html are hidden with the "hidden" attribute. Their pages still work.
