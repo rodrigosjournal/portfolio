@@ -214,12 +214,12 @@ html[data-theme="dark"] .nav-li svg { color: #70b5f9; }
 .chapter em { color: var(--ink); }
 .chapter img { width: 190px; max-width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; background: var(--panel); }
 .chapter.wide img { width: 100%; aspect-ratio: auto; justify-self: stretch !important; }
-/* even chapters: story on the left, date and photo on the right */
-.chapter:nth-child(even) .chapter-body { grid-column: 1; text-align: right; align-items: flex-end; }
-.chapter:nth-child(even) .when, .chapter:nth-child(even) .media { grid-column: 2; text-align: left; justify-self: start; }
-/* odd chapters: date and photo on the left, story on the right */
-.chapter:nth-child(odd) .when, .chapter:nth-child(odd) .media { grid-column: 1; text-align: right; justify-self: end; }
-.chapter:nth-child(odd) .chapter-body { grid-column: 2; text-align: left; align-items: flex-start; }
+/* odd chapters: story on the left, date and photo on the right */
+.chapter:nth-child(odd) .chapter-body { grid-column: 1; text-align: right; align-items: flex-end; }
+.chapter:nth-child(odd) .when, .chapter:nth-child(odd) .media { grid-column: 2; text-align: left; justify-self: start; }
+/* even chapters: date and photo on the left, story on the right. So the first photo is on the left */
+.chapter:nth-child(even) .when, .chapter:nth-child(even) .media { grid-column: 1; text-align: right; justify-self: end; }
+.chapter:nth-child(even) .chapter-body { grid-column: 2; text-align: left; align-items: flex-start; }
 @media (max-width: 640px) {
   .story::before { left: 6px; margin-left: 0; }
   .chapter { grid-template-columns: minmax(0, 1fr); padding-left: 1.7rem; }
