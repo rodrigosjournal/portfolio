@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Monitor · Rodrigo Flores Ayala</title>
+    <meta name="description" content="Interactive Power BI report on Dutch trains: how often each train is on time, for 345 routes between 24 big stations.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rodrigofloresayala.com/trains.html">
+    <meta property="og:title" content="Train Monitor · Rodrigo Flores Ayala">
+    <meta property="og:description" content="Interactive Power BI report on Dutch trains: how often each train is on time, for 345 routes between 24 big stations.">
+    <meta property="og:image" content="https://rodrigofloresayala.com/img/trains.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/site.css">
+    <style>
+        :root { --wrap: 1400px; --pad: clamp(1rem, 2vw, 2.5rem); }
+        .rep { padding-top: 1.25rem; padding-bottom: 4rem; }
+        .rep .back { color: var(--blue); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        .rep .back:hover { text-decoration: underline; }
+        .rep .eyebrow { margin: 1rem 0 0.3rem; }
+        .rep h1 { font-size: clamp(2rem, 3.6vw, 2.8rem); letter-spacing: -0.035em; }
+        .rep .intro { max-width: none; margin: 0; color: var(--muted); font-size: 1.05rem; }
+        .rep-top { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; margin: 0.5rem 0 1.1rem; }
+        .rep-full { flex: 0 0 auto; color: var(--blue); font-weight: 500; font-size: 0.95rem; text-decoration: none; }
+        .rep-full:hover { text-decoration: underline; }
+        .report { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+        /* 16:9 report plus the 60px Power BI bars */
+        .frame { position: relative; height: 0; padding-bottom: calc(56.25% + 60px); }
+        .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .wait { margin: 0; padding: 5rem 1.5rem; text-align: center; color: var(--muted); }
+        .phone { display: none; }
+        .phone img { display: block; width: 100%; height: auto; }
+        .phone p { margin: 0; padding: 1rem 1.2rem; color: var(--ink); }
+        .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+        .card { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.35rem; background: var(--tile); }
+        .card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; letter-spacing: -0.01em; }
+        .card p { margin: 0; font-size: 0.93rem; }
+        .card a { color: var(--blue); }
+        .rep .note { margin: 1.5rem 0 0; font-size: 0.8rem; color: var(--muted); max-width: 100ch; }
+        .model .shot { border: 1px solid var(--line); border-radius: 12px; width: 100%; height: auto; }
+        .dax .grp-d > summary { font-size: 1rem; } .dax .grp-d > summary span { color: var(--muted); font-size: 0.88rem; }
+        .dax .in { border-top: 1px solid var(--line); background: var(--bg); padding: 0.4rem 1.2rem 0.9rem; }
+        .dax .in h4 { margin: 0.8rem 0 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+        .dax .ms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; align-items: start; } .dax .ms details[open] { grid-column: 1 / -1; }
+        .dax .in details { border: 1px solid var(--line); border-radius: 8px; background: var(--tile); overflow: hidden; } .dax .in details + details { border-top: 1px solid var(--line); }
+        .dax .in summary { padding: 0.5rem 0.8rem; font-size: 0.86rem; } .dax .in summary strong { font-weight: 500; }
+        .dax .in pre { font-size: 0.84rem; padding: 0.8rem 1rem; }
+        .dax .c { color: var(--muted); }
+        .cols { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0.4rem 0 0.9rem; } .cols th, .cols td { text-align: left; vertical-align: top; padding: 0.45rem 0.8rem 0.45rem 0; border-bottom: 1px solid var(--line); } .cols th { color: var(--muted); font-weight: 500; } .cols td:first-child, .cols td:nth-child(2) { color: var(--ink); overflow-wrap: anywhere; }
+        @media (max-width: 900px) {
+            .model { display: none; }
+            .desktop, .rep-full { display: none; }
+            .phone { display: block; }
+            .cards { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+    <div class="wrap">
+        <a class="brand" href="index.html">Rodrigo Flores Ayala</a>
+        <nav class="nav-links" aria-label="Sections">
+            <a class="nav-link" href="index.html#portfolio">Portfolio</a>
+            <a class="nav-link" href="index.html#story">My story</a>
+            <a href="mailto:contact@rodrigofloresayala.com">Contact</a>
+            <a class="nav-li" href="https://www.linkedin.com/in/rodrigofloresayala" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21h-4z"/></svg>
+                <span>LinkedIn</span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">
+                <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel">
+                <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </nav>
+    </div>
+    <nav class="menu-panel" id="menuPanel" aria-label="Menu" hidden>
+        <a href="index.html#portfolio">Portfolio</a>
+        <a href="index.html#story">My story</a>
+        <a href="mailto:contact@rodrigofloresayala.com">Contact</a>
+    </nav>
+</header>
+
+<main class="wrap rep">
+  <a class="back" href="index.html#portfolio">← Back to portfolio</a>
+  <p class="eyebrow">Power BI · public data</p>
+  <h1>Train Monitor.</h1>
+  <div class="rep-top">
+    <p class="intro">How often is your train on time? Choose two of 24 big Dutch stations and compare each departure, each hour of the week and the last day in the data. <span id="until" hidden></span>Daily updates start in January 2027.</p>
+    <a class="rep-full" id="full" href="#" target="_blank" rel="noopener">Open full screen ↗</a>
+  </div>
+
+  <section class="report" aria-label="Power BI report">
+    <div class="desktop" id="desktop"><p class="wait">The report will appear here soon.</p></div>
+    <div class="phone">
+      <img src="img/trains.jpg" width="1600" height="900" alt="Train Monitor report: how often each train from Amsterdam Centraal to Utrecht Centraal between 7:00 and 9:00 was on time. The 7:24 was most often on time, 85%">
+      <p>Please open this page on a laptop to use the report.</p>
+    </div>
+  </section>
+
+  <section class="model" aria-labelledby="modelTitle">
+    <h2 id="modelTitle">Behind the report.</h2>
+    <p class="lead">The report has 2.1 million train records, collected with GitHub Actions without manual input. Power BI refreshes every morning and does the calculations in DAX. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data">See the code and data</a>.</p>
+    <h3>Relationships</h3>
+    <img class="shot" src="img/trains-model.png" width="1299" height="749" loading="lazy" alt="Model view in Power BI. dim_date, dim_route, dim_time, dim_type and dim_result filter fact_trip, one to many. dim_date also filters fact_day, one to many.">
+    <p class="key">Screenshot of the model view in Power BI. <b>1</b> = one row, <b>∗</b> = many rows. The arrow shows the filter direction.</p>
+    <p class="txt">One row in fact_trip is one direct train between two of the 24 stations on one day. One row in fact_day is one day of all trains in the Netherlands. The small tables that fill the buttons have no relationship on purpose, so they are not in the picture: DAX reads the choice.</p>
+    <h3>Main calculations</h3>
+    <p class="txt">Click a name to open or close the code.</p>
+    <div class="dax">
+      <details open><summary><strong>On time</strong><span>The share of trains that arrived less than 3, 5 or 15 minutes late. The reader chooses the limit. A cancelled train is not on time.</span></summary><pre tabindex="0"><code>Trains = <span class="fn">CALCULATE</span>(<span class="fn">COUNTROWS</span>(fact_trip), <span class="fn">KEEPFILTERS</span>(dim_date[counted] = 1))
+
+Trains on time =
+<span class="k">VAR</span> l = [Late limit]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(
+    [Trains],
+    <span class="fn">KEEPFILTERS</span>(fact_trip[result_no] &lt;&gt; 5),
+    <span class="fn">KEEPFILTERS</span>(fact_trip[delay] &lt; l)
+  ) + 0
+
+On time = <span class="fn">DIVIDE</span>([Trains on time], [Trains])</code></pre></details>
+      <details><summary><strong>On time per departure</strong><span>Shows a train only if it ran on enough days, so one good day cannot put a train on top.</span></summary><pre tabindex="0"><code>Minimum days =
+<span class="k">VAR</span> d = <span class="fn">CALCULATE</span>(<span class="fn">COUNTROWS</span>(dim_date), <span class="fn">KEEPFILTERS</span>(dim_date[counted] = 1))
+<span class="k">RETURN</span>
+  <span class="fn">MAX</span>(d / 2, <span class="fn">IF</span>(<span class="fn">SELECTEDVALUE</span>(dim_date[days]) = <span class="s">"Sat–Sun"</span>, 8, 20))
+
+Train on time =
+<span class="k">VAR</span> h = <span class="fn">SELECTEDVALUE</span>(dim_time[hour])
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1
+    &amp;&amp; h &gt;= [Leave after]
+    &amp;&amp; h &lt; [Leave before]
+    &amp;&amp; [Days this train ran] &gt;= [Minimum days],
+    [On time]
+  )</code></pre></details>
+      <details><summary><strong>How late, or cancelled</strong><span>Compares the train most often on time, the train least often on time, and all trains in the chosen hours.</span></summary><pre tabindex="0"><code>Result share =
+<span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">VAR</span> c = <span class="fn">SELECTEDVALUE</span>(compare[no])
+<span class="k">VAR</span> hi = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[dep])
+<span class="k">VAR</span> lo = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[dep])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(t, c = 2 || (c = 1 &amp;&amp; dim_time[dep] = hi) || (c = 3 &amp;&amp; dim_time[dep] = lo))
+<span class="k">RETURN</span>
+  <span class="fn">DIVIDE</span>(<span class="fn">SUMX</span>(s, [Trains]), <span class="fn">SUMX</span>(s, [n]))</code></pre></details>
+      <details><summary><strong>Colours of the week</strong><span>Green for the 20% of boxes most often on time, red for the 20% least often.</span></summary><pre tabindex="0"><code>Hour colour =
+<span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(
+    <span class="fn">ADDCOLUMNS</span>(
+      <span class="fn">CROSSJOIN</span>(
+        <span class="fn">ALL</span>(dim_date[day], dim_date[day_no]),
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time[hour]), dim_time[hour] &gt;= 5)
+      ),
+      <span class="s">"v"</span>,
+      [Hour on time]
+    ),
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+  )
+<span class="k">VAR</span> v = [Hour on time]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="k">NOT</span> <span class="fn">HASONEVALUE</span>(dim_time[hour]) || <span class="fn">ISBLANK</span>(v),
+    <span class="s">"#FFFFFF"</span>,
+    <span class="fn">SWITCH</span>(
+      <span class="fn">TRUE</span>(),
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.9),
+      <span class="s">"#4FB477"</span>,
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.8),
+      <span class="s">"#A3D9A5"</span>,
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.2),
+      <span class="s">"#FBEEB0"</span>,
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.1),
+      <span class="s">"#F2A08F"</span>,
+      <span class="s">"#E4695F"</span>
+    )
+  )</code></pre></details>
+      <details><summary><strong>A title that writes itself</strong><span>The text always follows the data and the choices of the reader.</span></summary><pre tabindex="0"><code>Title train =
+<span class="fn">IF</span>(
+  [One route] = 0,
+  <span class="s">"Choose a station in both lists"</span>,
+  <span class="fn">IF</span>(
+    <span class="fn">ISBLANK</span>([Share highest]),
+    <span class="s">"No regular direct trains at this time"</span>,
+    <span class="s">"The "</span> &amp; [Highest train] &amp; <span class="s">" was most often on time: "</span>
+      &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+  )
+)</code></pre></details>
+    </div>
+    <h3>All DAX measures (78)</h3>
+    <p class="txt">Grouped by report page, in the same folders as in the Power BI model. Open a group, then a measure.</p>
+    <div class="dax">
+      <details class="grp-d"><summary><strong>Period and update (13)</strong><span>Which days are counted, and when the data was last updated</span></summary>
+        <div class="in">
+          <h4>Numbers (5)</h4>
+          <div class="ms">
+          <details><summary><strong>First day</strong></summary><pre tabindex="0"><code><span class="fn">MAX</span>(period[first_day])</code></pre></details>
+          <details><summary><strong>Last day counted</strong></summary><pre tabindex="0"><code><span class="fn">MAX</span>(period[last_day_counted])</code></pre></details>
+          <details><summary><strong>Last day</strong></summary><pre tabindex="0"><code><span class="fn">MAX</span>(period[last_day])</code></pre></details>
+          <details><summary><strong>Weekdays counted</strong></summary><pre tabindex="0"><code><span class="fn">CALCULATE</span>(
+  <span class="fn">COUNTROWS</span>(dim_date),
+  <span class="fn">REMOVEFILTERS</span>(dim_date),
+  dim_date[counted] = 1,
+  dim_date[days] = <span class="s">"Mon–Fri"</span>
+)</code></pre></details>
+          <details><summary><strong>Weekend days counted</strong></summary><pre tabindex="0"><code><span class="fn">CALCULATE</span>(
+  <span class="fn">COUNTROWS</span>(dim_date),
+  <span class="fn">REMOVEFILTERS</span>(dim_date),
+  dim_date[counted] = 1,
+  dim_date[days] = <span class="s">"Sat–Sun"</span>
+)</code></pre></details>
+          </div>
+          <h4>Texts and colours (8)</h4>
+          <div class="ms">
+          <details><summary><strong>Last update</strong></summary><pre tabindex="0"><code><span class="fn">FORMAT</span>(<span class="fn">MAX</span>(updated[updated_dutch_time]), <span class="s">"ddd d mmm yyyy, HH:mm"</span>, <span class="s">"en-US"</span>)</code></pre></details>
+          <details><summary><strong>Text first day</strong></summary><pre tabindex="0"><code><span class="fn">FORMAT</span>([First day], <span class="s">"d mmm yyyy"</span>, <span class="s">"en-US"</span>)</code></pre></details>
+          <details><summary><strong>Text last day counted</strong></summary><pre tabindex="0"><code><span class="fn">FORMAT</span>([Last day counted], <span class="s">"d mmm yyyy"</span>, <span class="s">"en-US"</span>)</code></pre></details>
+          <details><summary><strong>Text weekdays</strong></summary><pre tabindex="0"><code><span class="fn">FORMAT</span>([Weekdays counted], <span class="s">"0"</span>)</code></pre></details>
+          <details><summary><strong>Text weekend days</strong></summary><pre tabindex="0"><code><span class="fn">FORMAT</span>([Weekend days counted], <span class="s">"0"</span>)</code></pre></details>
+          <details><summary><strong>Text timetable</strong></summary><pre tabindex="0"><code><span class="s">"These trains are from the "</span> &amp; <span class="fn">MAX</span>(period[timetable]) &amp; <span class="s">" timetable."</span></code></pre></details>
+          <details><summary><strong>Text new timetable</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> n = <span class="fn">MAX</span>(period[new_timetable])
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>(n),
+    <span class="s">"A new timetable started on "</span> &amp; <span class="fn">FORMAT</span>(n, <span class="s">"d mmmm yyyy"</span>, <span class="s">"en-US"</span>)
+      &amp; <span class="s">". Some times have changed."</span>,
+    <span class="s">" "</span>
+  )</code></pre></details>
+          <details><summary><strong>Text not counted</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> p = <span class="fn">FILTER</span>(dim_date, dim_date[in_period] = 1 &amp;&amp; dim_date[counted] = 0)
+<span class="k">VAR</span> c = <span class="fn">FILTER</span>(p, <span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(fact_day[arrivals])) &gt; 0)
+<span class="k">VAR</span> n = <span class="fn">FILTER</span>(p, <span class="fn">CALCULATE</span>(<span class="fn">SUM</span>(fact_day[arrivals])) + 0 = 0)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+        <span class="fn">COUNTROWS</span>(c) &gt; 0,
+        <span class="s">"Not counted: "</span>
+          &amp; <span class="fn">CONCATENATEX</span>(c, <span class="fn">FORMAT</span>(dim_date[date], <span class="s">"d mmm"</span>, <span class="s">"en-US"</span>), <span class="s">", "</span>, dim_date[date])
+          &amp; <span class="s">" (more than half of all trains cancelled) "</span>,
+        <span class="s">" "</span>
+      )
+    &amp; <span class="fn">IF</span>(
+        <span class="fn">COUNTROWS</span>(n) &gt; 0,
+        <span class="s">"No data: "</span>
+          &amp; <span class="fn">CONCATENATEX</span>(n, <span class="fn">FORMAT</span>(dim_date[date], <span class="s">"d mmm"</span>, <span class="s">"en-US"</span>), <span class="s">", "</span>, dim_date[date])
+      )</code></pre></details>
+          </div>
+        </div>
+      </details>
+      <details class="grp-d"><summary><strong>On time (6)</strong><span>The basic calculations</span></summary>
+        <div class="in">
+          <h4>Numbers (5)</h4>
+          <div class="ms">
+          <details><summary><strong>Late limit</strong></summary><pre tabindex="0"><code><span class="fn">SELECTEDVALUE</span>(late_from[minutes], 3)</code></pre></details>
+          <details><summary><strong>Trains</strong></summary><pre tabindex="0"><code><span class="fn">CALCULATE</span>(<span class="fn">COUNTROWS</span>(fact_trip), <span class="fn">KEEPFILTERS</span>(dim_date[counted] = 1))</code></pre></details>
+          <details><summary><strong>Trains on time</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> l = [Late limit]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(
+    [Trains],
+    <span class="fn">KEEPFILTERS</span>(fact_trip[result_no] &lt;&gt; 5),
+    <span class="fn">KEEPFILTERS</span>(fact_trip[delay] &lt; l)
+  ) + 0</code></pre></details>
+          <details><summary><strong>On time</strong></summary><pre tabindex="0"><code><span class="fn">DIVIDE</span>([Trains on time], [Trains])</code></pre></details>
+          <details><summary><strong>One route</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="fn">HASONEVALUE</span>(dim_route[route]), 1, 0)</code></pre></details>
+          </div>
+          <h4>Texts and colours (1)</h4>
+          <div class="ms">
+          <details><summary><strong>Route</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  [One route] = 1,
+  <span class="fn">SELECTEDVALUE</span>(dim_route[from_station]) &amp; <span class="s">" to "</span> &amp; <span class="fn">SELECTEDVALUE</span>(dim_route[to_station]),
+  <span class="s">"Choose a station in both lists"</span>
+)</code></pre></details>
+          </div>
+        </div>
+      </details>
+      <details class="grp-d"><summary><strong>Which train (25)</strong><span>Each departure on a route</span></summary>
+        <div class="in">
+          <h4>Numbers (13)</h4>
+          <div class="ms">
+          <details><summary><strong>Days this train ran</strong></summary><pre tabindex="0"><code><span class="fn">CALCULATE</span>(<span class="fn">DISTINCTCOUNT</span>(fact_trip[date]), <span class="fn">KEEPFILTERS</span>(dim_date[counted] = 1))</code></pre></details>
+          <details><summary><strong>Minimum days</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = <span class="fn">CALCULATE</span>(<span class="fn">COUNTROWS</span>(dim_date), <span class="fn">KEEPFILTERS</span>(dim_date[counted] = 1))
+<span class="k">RETURN</span>
+  <span class="fn">MAX</span>(d / 2, <span class="fn">IF</span>(<span class="fn">SELECTEDVALUE</span>(dim_date[days]) = <span class="s">"Sat–Sun"</span>, 8, 20))</code></pre></details>
+          <details><summary><strong>Leave after</strong></summary><pre tabindex="0"><code><span class="fn">SELECTEDVALUE</span>(leave_after[after_hour], 7)</code></pre></details>
+          <details><summary><strong>Leave before</strong></summary><pre tabindex="0"><code><span class="fn">MAX</span>([Leave after] + 1, <span class="fn">SELECTEDVALUE</span>(leave_before[before_hour], 9))</code></pre></details>
+          <details><summary><strong>Train on time</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> h = <span class="fn">SELECTEDVALUE</span>(dim_time[hour])
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1
+    &amp;&amp; h &gt;= [Leave after]
+    &amp;&amp; h &lt; [Leave before]
+    &amp;&amp; [Days this train ran] &gt;= [Minimum days],
+    [On time]
+  )</code></pre></details>
+          <details><summary><strong>Highest departure</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[dep])</code></pre></details>
+          <details><summary><strong>Lowest departure</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[dep])</code></pre></details>
+          <details><summary><strong>Share highest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), [v])</code></pre></details>
+          <details><summary><strong>Share lowest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), [v])</code></pre></details>
+          <details><summary><strong>Share all shown</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">DIVIDE</span>(<span class="fn">SUMX</span>(t, [k]), <span class="fn">SUMX</span>(t, [n]))</code></pre></details>
+          <details><summary><strong>Cancelled shown</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">DIVIDE</span>(<span class="fn">SUMX</span>(t, <span class="fn">CALCULATE</span>([Trains], fact_trip[result_no] = 5)) + 0, <span class="fn">SUMX</span>(t, [n]))</code></pre></details>
+          <details><summary><strong>Result share</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">VAR</span> c = <span class="fn">SELECTEDVALUE</span>(compare[no])
+<span class="k">VAR</span> hi = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[dep])
+<span class="k">VAR</span> lo = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[dep])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(t, c = 2 || (c = 1 &amp;&amp; dim_time[dep] = hi) || (c = 3 &amp;&amp; dim_time[dep] = lo))
+<span class="k">RETURN</span>
+  <span class="fn">DIVIDE</span>(<span class="fn">SUMX</span>(s, [Trains]), <span class="fn">SUMX</span>(s, [n]))</code></pre></details>
+          <details><summary><strong>Route on time</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1, [On time])</code></pre></details>
+          </div>
+          <h4>Texts and colours (12)</h4>
+          <div class="ms">
+          <details><summary><strong>Highest train</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">COALESCE</span>(<span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[leaves_at]), <span class="s">"–"</span>)</code></pre></details>
+          <details><summary><strong>Lowest train</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">RETURN</span>
+  <span class="fn">COALESCE</span>(<span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[leaves_at]), <span class="s">"–"</span>)</code></pre></details>
+          <details><summary><strong>Card highest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="fn">COUNTROWS</span>(t) &gt; 0,
+    <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time, "</span> &amp; <span class="fn">MAXX</span>(x, [n]) &amp; <span class="s">" trains counted"</span>,
+    <span class="s">" "</span>
+  )</code></pre></details>
+          <details><summary><strong>Card lowest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="fn">COUNTROWS</span>(t) &gt; 0,
+    <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time, "</span> &amp; <span class="fn">MAXX</span>(x, [n]) &amp; <span class="s">" trains counted"</span>,
+    <span class="s">" "</span>
+  )</code></pre></details>
+          <details><summary><strong>Text all shown</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="fn">ISBLANK</span>([Share all shown]), <span class="s">"–"</span>, <span class="fn">FORMAT</span>([Share all shown], <span class="s">"0%"</span>, <span class="s">"en-US"</span>))</code></pre></details>
+          <details><summary><strong>Text cancelled shown</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="fn">ISBLANK</span>([Cancelled shown]), <span class="s">"–"</span>, <span class="fn">FORMAT</span>([Cancelled shown], <span class="s">"0%"</span>, <span class="s">"en-US"</span>))</code></pre></details>
+          <details><summary><strong>Train colour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+<span class="k">VAR</span> b = [Leave before]
+<span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time), dim_time[hour] &gt;= a &amp;&amp; dim_time[hour] &lt; b),
+        <span class="s">"v"</span>,
+        [Train on time],
+        <span class="s">"n"</span>,
+        [Trains],
+        <span class="s">"k"</span>,
+        [Trains on time]
+      ),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    <span class="fn">REMOVEFILTERS</span>(dim_result)
+  )
+<span class="k">VAR</span> v = [Train on time]
+<span class="k">VAR</span> lo = <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.2)
+<span class="k">VAR</span> hi = <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.8)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(v &gt;= hi, <span class="s">"#2E9E5B"</span>, <span class="fn">IF</span>(v &lt;= lo, <span class="s">"#D64541"</span>, <span class="s">"#F2C230"</span>))</code></pre></details>
+          <details><summary><strong>Title train</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  [One route] = 0,
+  <span class="s">"Choose a station in both lists"</span>,
+  <span class="fn">IF</span>(
+    <span class="fn">ISBLANK</span>([Share highest]),
+    <span class="s">"No regular direct trains at this time"</span>,
+    <span class="s">"The "</span> &amp; [Highest train] &amp; <span class="s">" was most often on time: "</span>
+      &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+  )
+)</code></pre></details>
+          <details><summary><strong>Note route</strong></summary><pre tabindex="0"><code>[Route] &amp; <span class="s">", "</span>
+  &amp; <span class="fn">IF</span>(<span class="fn">SELECTEDVALUE</span>(dim_date[days]) = <span class="s">"Sat–Sun"</span>, <span class="s">"Saturday and Sunday"</span>, <span class="s">"Monday to Friday"</span>)
+  &amp; <span class="s">", direct trains between "</span> &amp; [Leave after] &amp; <span class="s">":00 and "</span> &amp; [Leave before] &amp; <span class="s">":00"</span></code></pre></details>
+          <details><summary><strong>Note trains</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  <span class="k">NOT</span> <span class="fn">ISBLANK</span>([Share highest]),
+  <span class="s">"On time: "</span> &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" for the "</span> &amp; [Highest train]
+    &amp; <span class="s">", "</span> &amp; <span class="fn">FORMAT</span>([Share lowest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" for the "</span> &amp; [Lowest train]
+    &amp; <span class="s">". Green: the 20% most often on time. Red: the 20% least often. Yellow: the rest"</span>,
+  <span class="s">" "</span>
+)</code></pre></details>
+          <details><summary><strong>Note result</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  <span class="k">NOT</span> <span class="fn">ISBLANK</span>([Share highest]),
+  <span class="s">"15 min late or cancelled: "</span>
+    &amp; <span class="fn">FORMAT</span>(
+        <span class="fn">CALCULATE</span>([Result share], compare[no] = 1, dim_result[result_no] <span class="k">IN</span> {4, 5}) + 0,
+        <span class="s">"0%"</span>,
+        <span class="s">"en-US"</span>
+      )
+    &amp; <span class="s">" for the "</span> &amp; [Highest train] &amp; <span class="s">", "</span>
+    &amp; <span class="fn">FORMAT</span>(
+        <span class="fn">CALCULATE</span>([Result share], compare[no] = 3, dim_result[result_no] <span class="k">IN</span> {4, 5}) + 0,
+        <span class="s">"0%"</span>,
+        <span class="s">"en-US"</span>
+      )
+    &amp; <span class="s">" for the "</span> &amp; [Lowest train],
+  <span class="s">" "</span>
+)</code></pre></details>
+          <details><summary><strong>Note weeks</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> w = <span class="fn">CALCULATETABLE</span>(<span class="fn">VALUES</span>(dim_date[week_start]), dim_date[counted] = 1)
+<span class="k">VAR</span> a = <span class="fn">CALCULATE</span>([On time], <span class="fn">TOPN</span>(4, w, dim_date[week_start], ASC))
+<span class="k">VAR</span> b = <span class="fn">CALCULATE</span>([On time], <span class="fn">TOPN</span>(4, w, dim_date[week_start], DESC))
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1,
+    <span class="s">"All trains of the day: "</span> &amp; <span class="fn">FORMAT</span>(a, <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+      &amp; <span class="s">" on time in the first 4 weeks, "</span> &amp; <span class="fn">FORMAT</span>(b, <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" in the last 4"</span>,
+    <span class="s">" "</span>
+  )</code></pre></details>
+          </div>
+        </div>
+      </details>
+      <details class="grp-d"><summary><strong>Which hour (7)</strong><span>Each day and hour of the week</span></summary>
+        <div class="in">
+          <h4>Numbers (1)</h4>
+          <div class="ms">
+          <details><summary><strong>Hour on time</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> n = <span class="fn">CALCULATE</span>([Trains], <span class="fn">KEEPFILTERS</span>(dim_time[hour] &gt;= 5))
+<span class="k">VAR</span> k = <span class="fn">CALCULATE</span>([Trains on time], <span class="fn">KEEPFILTERS</span>(dim_time[hour] &gt;= 5))
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>([One route] = 1 &amp;&amp; n &gt;= 10, <span class="fn">DIVIDE</span>(k, n))</code></pre></details>
+          </div>
+          <h4>Texts and colours (6)</h4>
+          <div class="ms">
+          <details><summary><strong>Hour colour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(
+    <span class="fn">ADDCOLUMNS</span>(
+      <span class="fn">CROSSJOIN</span>(
+        <span class="fn">ALL</span>(dim_date[day], dim_date[day_no]),
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time[hour]), dim_time[hour] &gt;= 5)
+      ),
+      <span class="s">"v"</span>,
+      [Hour on time]
+    ),
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+  )
+<span class="k">VAR</span> v = [Hour on time]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="k">NOT</span> <span class="fn">HASONEVALUE</span>(dim_time[hour]) || <span class="fn">ISBLANK</span>(v),
+    <span class="s">"#FFFFFF"</span>,
+    <span class="fn">SWITCH</span>(
+      <span class="fn">TRUE</span>(),
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.9),
+      <span class="s">"#4FB477"</span>,
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.8),
+      <span class="s">"#A3D9A5"</span>,
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.2),
+      <span class="s">"#FBEEB0"</span>,
+      v &gt; <span class="fn">PERCENTILEX.INC</span>(t, [v], 0.1),
+      <span class="s">"#F2A08F"</span>,
+      <span class="s">"#E4695F"</span>
+    )
+  )</code></pre></details>
+          <details><summary><strong>Title hour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(
+    <span class="fn">ADDCOLUMNS</span>(
+      <span class="fn">CROSSJOIN</span>(
+        <span class="fn">ALL</span>(dim_date[day], dim_date[day_no]),
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time[hour]), dim_time[hour] &gt;= 5)
+      ),
+      <span class="s">"v"</span>,
+      [Hour on time]
+    ),
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+  )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], ASC, dim_date[day_no], ASC, dim_time[hour], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 0,
+    <span class="s">"Choose a station in both lists"</span>,
+    <span class="fn">MAXX</span>(x, dim_date[day]) &amp; <span class="s">" at "</span> &amp; <span class="fn">MAXX</span>(x, dim_time[hour])
+      &amp; <span class="s">":00 was least often on time: "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+  )</code></pre></details>
+          <details><summary><strong>Note hour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(
+    <span class="fn">ADDCOLUMNS</span>(
+      <span class="fn">CROSSJOIN</span>(
+        <span class="fn">ALL</span>(dim_date[day], dim_date[day_no]),
+        <span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time[hour]), dim_time[hour] &gt;= 5)
+      ),
+      <span class="s">"v"</span>,
+      [Hour on time]
+    ),
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+  )
+<span class="k">VAR</span> x =
+  <span class="fn">TOPN</span>(
+    1,
+    <span class="fn">FILTER</span>(t, dim_date[day_no] &lt;= 5),
+    [v],
+    DESC,
+    dim_date[day_no],
+    ASC,
+    dim_time[hour],
+    ASC
+  )
+<span class="k">RETURN</span>
+  [Route]
+    &amp; <span class="fn">IF</span>(
+        [One route] = 1,
+        <span class="s">". Highest from Monday to Friday: "</span> &amp; <span class="fn">MAXX</span>(x, dim_date[day]) &amp; <span class="s">" at "</span>
+          &amp; <span class="fn">MAXX</span>(x, dim_time[hour]) &amp; <span class="s">":00, "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+          &amp; <span class="s">" on time"</span>
+      )</code></pre></details>
+          <details><summary><strong>Note by hour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">CALCULATETABLE</span>(
+    <span class="fn">FILTER</span>(
+      <span class="fn">ADDCOLUMNS</span>(<span class="fn">FILTER</span>(<span class="fn">ALL</span>(dim_time[hour]), dim_time[hour] &gt;= 5), <span class="s">"v"</span>, [Hour on time]),
+      <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+    ),
+    dim_date[days] = <span class="s">"Mon–Fri"</span>
+  )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[hour], ASC)
+<span class="k">VAR</span> y = <span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[hour], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1,
+    <span class="s">"Monday to Friday: highest at "</span> &amp; <span class="fn">MAXX</span>(x, dim_time[hour]) &amp; <span class="s">":00 ("</span>
+      &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">"), lowest at "</span> &amp; <span class="fn">MAXX</span>(y, dim_time[hour])
+      &amp; <span class="s">":00 ("</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(y, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">")"</span>,
+    <span class="s">" "</span>
+  )</code></pre></details>
+          <details><summary><strong>Note by day</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(
+    <span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_date[day], dim_date[day_no]), <span class="s">"v"</span>, [Hour on time]),
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+  )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], DESC, dim_date[day_no], ASC)
+<span class="k">VAR</span> y = <span class="fn">TOPN</span>(1, t, [v], ASC, dim_date[day_no], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1,
+    <span class="s">"Highest: "</span> &amp; <span class="fn">MAXX</span>(x, dim_date[day]) &amp; <span class="s">", "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+      &amp; <span class="s">". Lowest: "</span> &amp; <span class="fn">MAXX</span>(y, dim_date[day]) &amp; <span class="s">", "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(y, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>),
+    <span class="s">" "</span>
+  )</code></pre></details>
+          <details><summary><strong>Day colour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(
+    <span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_date[day], dim_date[day_no]), <span class="s">"v"</span>, [Hour on time]),
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v])
+  )
+<span class="k">VAR</span> v = [Hour on time]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(v = <span class="fn">MAXX</span>(t, [v]), <span class="s">"#2E9E5B"</span>, <span class="fn">IF</span>(v = <span class="fn">MINX</span>(t, [v]), <span class="s">"#D64541"</span>, <span class="s">"#1429E1"</span>))</code></pre></details>
+          </div>
+        </div>
+      </details>
+      <details class="grp-d"><summary><strong>Last day (27)</strong><span>Every train on the last day, and the last 30 days in the Netherlands</span></summary>
+        <div class="in">
+          <h4>Numbers (14)</h4>
+          <div class="ms">
+          <details><summary><strong>Day trains</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = [Last day]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(<span class="fn">COUNTROWS</span>(fact_trip), <span class="fn">REMOVEFILTERS</span>(dim_date), dim_date[date] = d) + 0</code></pre></details>
+          <details><summary><strong>Day cancelled</strong></summary><pre tabindex="0"><code><span class="fn">CALCULATE</span>([Day trains], fact_trip[result_no] = 5)</code></pre></details>
+          <details><summary><strong>Day on time</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> l = [Late limit]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>([Day trains], fact_trip[result_no] &lt;&gt; 5, fact_trip[delay] &lt; l)</code></pre></details>
+          <details><summary><strong>Day longest delay</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = [Last day]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>(
+    <span class="fn">MAX</span>(fact_trip[delay]),
+    <span class="fn">REMOVEFILTERS</span>(dim_date),
+    dim_date[date] = d,
+    fact_trip[result_no] &lt;&gt; 5
+  )</code></pre></details>
+          <details><summary><strong>Normal on time</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> k = [Day kind]
+<span class="k">RETURN</span>
+  <span class="fn">CALCULATE</span>([On time], <span class="fn">REMOVEFILTERS</span>(dim_date), dim_date[days] = k)</code></pre></details>
+          <details><summary><strong>Leaves</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1 &amp;&amp; [Day trains] &gt; 0, <span class="fn">AVERAGE</span>(dim_time[clock]))</code></pre></details>
+          <details><summary><strong>Day top</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> x = <span class="fn">CALCULATE</span>([Day longest delay], <span class="fn">REMOVEFILTERS</span>(dim_time))
+<span class="k">RETURN</span>
+  <span class="fn">MAX</span>(15, <span class="fn">CEILING</span>(x, 10))</code></pre></details>
+          <details><summary><strong>Axis low</strong></summary><pre tabindex="0"><code>-0.05 * [Day top]</code></pre></details>
+          <details><summary><strong>Axis high</strong></summary><pre tabindex="0"><code>1.18 * [Day top]</code></pre></details>
+          <details><summary><strong>Minutes late</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  [One route] = 1 &amp;&amp; [Day trains] &gt; 0,
+  <span class="fn">IF</span>([Day cancelled] &gt; 0, [Day top] * 1.08, [Day longest delay])
+)</code></pre></details>
+          <details><summary><strong>Longest delays</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> x = [Day longest delay]
+<span class="k">VAR</span> p = <span class="fn">SELECTEDVALUE</span>(dim_time[dep])
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1 &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(x) &amp;&amp; <span class="k">NOT</span> <span class="fn">ISBLANK</span>(p),
+    <span class="k">VAR</span> t = <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_time), <span class="s">"x"</span>, [Day longest delay]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([x]))
+    <span class="k">VAR</span> s = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">TOPN</span>(4, t, [x], DESC, dim_time[dep], ASC), <span class="s">"dep"</span>, dim_time[dep])
+    <span class="k">RETURN</span>
+      <span class="fn">IF</span>(p <span class="k">IN</span> s, x)
+  )</code></pre></details>
+          <details><summary><strong>Normally on time</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>([Longest delays]), <span class="fn">IF</span>([Trains] &gt;= 20, [Normal on time]))</code></pre></details>
+          <details><summary><strong>Delayed train</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = [Last day]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="k">NOT</span> <span class="fn">ISBLANK</span>([Longest delays]),
+    <span class="fn">CALCULATE</span>(
+      <span class="fn">MAXX</span>(<span class="fn">SUMMARIZE</span>(fact_trip, dim_type[type]), dim_type[type]),
+      <span class="fn">REMOVEFILTERS</span>(dim_date),
+      dim_date[date] = d,
+      fact_trip[result_no] &lt;&gt; 5
+    )
+  )</code></pre></details>
+          <details><summary><strong>Netherlands on time</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> l = [Late limit]
+<span class="k">VAR</span> d = [Last day]
+<span class="k">VAR</span> x = <span class="fn">MAX</span>(dim_date[date])
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    x &gt; d - 30,
+    1 - <span class="fn">DIVIDE</span>(<span class="fn">SUM</span>(fact_day[cancelled]) + <span class="fn">SWITCH</span>(l, 5, <span class="fn">SUM</span>(fact_day[late5]), 15, <span class="fn">SUM</span>(fact_day[late15]), <span class="fn">SUM</span>(fact_day[late3])), <span class="fn">SUM</span>(fact_day[arrivals]))
+  )</code></pre></details>
+          </div>
+          <h4>Texts and colours (13)</h4>
+          <div class="ms">
+          <details><summary><strong>Day kind</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = [Last day]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(<span class="fn">WEEKDAY</span>(d, 2) &gt;= 6, <span class="s">"Sat–Sun"</span>, <span class="s">"Mon–Fri"</span>)</code></pre></details>
+          <details><summary><strong>Title day</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  [One route] = 0,
+  <span class="s">"Choose a station in both lists"</span>,
+  <span class="s">"On "</span> &amp; <span class="fn">FORMAT</span>([Last day], <span class="s">"dddd d mmmm"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">", "</span> &amp; [Day on time] &amp; <span class="s">" of "</span>
+    &amp; [Day trains] &amp; <span class="s">" trains were on time"</span>
+)</code></pre></details>
+          <details><summary><strong>Note day</strong></summary><pre tabindex="0"><code>[Route] &amp; <span class="s">", all direct trains. This is the last day in the data"</span></code></pre></details>
+          <details><summary><strong>Text day on time</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1, <span class="fn">FORMAT</span>(<span class="fn">DIVIDE</span>([Day on time], [Day trains]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>), <span class="s">"–"</span>)</code></pre></details>
+          <details><summary><strong>Card day on time</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  [One route] = 1,
+  <span class="s">"normal on "</span> &amp; [Day kind] &amp; <span class="s">": "</span> &amp; <span class="fn">FORMAT</span>([Normal on time], <span class="s">"0%"</span>, <span class="s">"en-US"</span>),
+  <span class="s">" "</span>
+)</code></pre></details>
+          <details><summary><strong>Text day cancelled</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1, <span class="fn">FORMAT</span>([Day cancelled], <span class="s">"0"</span>), <span class="s">"–"</span>)</code></pre></details>
+          <details><summary><strong>Card day cancelled</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1, <span class="s">"of "</span> &amp; [Day trains] &amp; <span class="s">" trains"</span>, <span class="s">" "</span>)</code></pre></details>
+          <details><summary><strong>Text day longest</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1, [Day longest delay] &amp; <span class="s">" min"</span>, <span class="s">"–"</span>)</code></pre></details>
+          <details><summary><strong>Card day longest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = [Last day]
+<span class="k">VAR</span> x = [Day longest delay]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    [One route] = 1,
+    <span class="s">"the "</span>
+      &amp; <span class="fn">CALCULATE</span>(
+          <span class="fn">MINX</span>(
+            <span class="fn">TOPN</span>(
+              1,
+              <span class="fn">SUMMARIZE</span>(fact_trip, dim_time[dep], dim_time[leaves_at]),
+              dim_time[dep],
+              ASC
+            ),
+            dim_time[leaves_at]
+          ),
+          <span class="fn">REMOVEFILTERS</span>(dim_date),
+          dim_date[date] = d,
+          fact_trip[result_no] &lt;&gt; 5,
+          fact_trip[delay] = x
+        )
+      &amp; <span class="s">", at arrival"</span>,
+    <span class="s">" "</span>
+  )</code></pre></details>
+          <details><summary><strong>Dot colour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> l = [Late limit]
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>([Day cancelled] &gt; 0, <span class="s">"#4B5060"</span>, <span class="fn">IF</span>([Day longest delay] &lt; l, <span class="s">"#2E9E5B"</span>, <span class="s">"#D64541"</span>))</code></pre></details>
+          <details><summary><strong>Note dots</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  [One route] = 1,
+  [Day trains] - [Day on time] - [Day cancelled] &amp; <span class="s">" trains were late and "</span>
+    &amp; [Day cancelled]
+    &amp; <span class="s">" were cancelled. Green: on time. Red: late. Dark, at the top: cancelled"</span>,
+  <span class="s">" "</span>
+)</code></pre></details>
+          <details><summary><strong>Text Netherlands</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> d = [Last day]
+<span class="k">RETURN</span>
+  <span class="fn">FORMAT</span>(
+    <span class="fn">CALCULATE</span>([Netherlands on time], <span class="fn">REMOVEFILTERS</span>(dim_date), dim_date[date] = d),
+    <span class="s">"0%"</span>,
+    <span class="s">"en-US"</span>
+  )</code></pre></details>
+          <details><summary><strong>Note Netherlands</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t =
+  <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_date[date]), <span class="s">"v"</span>, [Netherlands on time]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([v]))
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], ASC, dim_date[date], ASC)
+<span class="k">RETURN</span>
+  <span class="s">"Lowest: "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, dim_date[date]), <span class="s">"dddd d mmmm"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">", "</span>
+    &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time"</span></code></pre></details>
+          </div>
+        </div>
+      </details>
+    </div>
+    <h3>Columns and small tables</h3>
+    <p class="txt">Most new columns are made in Power Query, when the data is loaded. One is a calculated column in DAX, because it needs two tables.</p>
+    <div class="dax">
+      <details class="grp-d"><summary><strong>Columns made in Power Query (16)</strong><span>What each new column means</span></summary>
+        <div class="in">
+          <div style="overflow-x: auto"><table class="cols"><thead><tr><th>Table</th><th>Column</th><th>What it is</th></tr></thead><tbody><tr><td>fact_trip</td><td>dep</td><td>Departure as a number: the minute of the day times 2, plus 1 for an international train. It connects to dim_time</td></tr><tr><td>fact_trip</td><td>result_no</td><td>1 to 5: under 3 minutes, 3 to 5, 5 to 15, 15 or more, cancelled</td></tr><tr><td>dim_date</td><td>day_no, day, days, week_start</td><td>Made from the date: day of the week, Monday to Friday or Saturday and Sunday, first day of the week</td></tr><tr><td>dim_date</td><td>in_period</td><td>1 for the last 3 months of the same timetable</td></tr><tr><td>dim_time</td><td>minute, hour, clock, leaves_at</td><td>Made from dep. A * after the time means an international train</td></tr><tr><td>period</td><td>first_day, last_day_counted, last_day, timetable, new_timetable</td><td>Which days are used. A new timetable is used after 25 weekdays with data</td></tr></tbody></table></div>
+        </div>
+      </details>
+      <details class="grp-d"><summary><strong>Calculated column in DAX (1)</strong><span>A day is not counted if there is no data, or if more than half of all trains were cancelled</span></summary>
+        <div class="in">
+<div class="ms">          <details><summary><strong>dim_date[counted]</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(
+  dim_date[in_period] = 1
+  &amp;&amp; <span class="fn">SUMX</span>(<span class="fn">RELATEDTABLE</span>(fact_day), fact_day[arrivals]) &gt; 0
+  &amp;&amp; <span class="fn">DIVIDE</span>(
+       <span class="fn">SUMX</span>(<span class="fn">RELATEDTABLE</span>(fact_day), fact_day[cancelled]),
+       <span class="fn">SUMX</span>(<span class="fn">RELATEDTABLE</span>(fact_day), fact_day[arrivals]),
+       0
+     ) &lt;= 0.5,
+  1,
+  0
+)</code></pre></details>
+</div>        </div>
+      </details>
+      <details class="grp-d"><summary><strong>Power Query code (8)</strong><span>The full code of each table</span></summary>
+        <div class="in">
+<div class="ms">          <details><summary><strong>period</strong></summary><pre tabindex="0"><code>let
+    Base = <span class="s">"https://raw.githubusercontent.com"</span>,
+    Read = (path) =&gt; <span class="fn">Table.PromoteHeaders</span>(<span class="fn">Csv.Document</span>(<span class="fn">Web.Contents</span>(Base, [RelativePath = <span class="s">"rodrigosjournal/powerbi-portfolio-data/main/"</span> &amp; path]), [Delimiter = <span class="s">","</span>, Encoding = 65001]), [PromoteAllScalars = true]),
+    Updated = <span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Read</span>(<span class="s">"data/trains/updated.csv"</span>), {{<span class="s">"data_until"</span>, type date}}, <span class="s">"en-US"</span>),
+    LastDay = <span class="fn">List.Max</span>(Updated[data_until]),
+    Starts = <span class="fn">Table.Sort</span>(<span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Read</span>(<span class="s">"config/timetables.csv"</span>), {{<span class="s">"start_date"</span>, type date}, {<span class="s">"timetable"</span>, type text}}, <span class="s">"en-US"</span>), {{<span class="s">"start_date"</span>, Order.Ascending}}),
+    Now = <span class="fn">Table.Last</span>(<span class="fn">Table.SelectRows</span>(Starts, <span class="k">each</span> [start_date] &lt;= LastDay)),
+<span class="c">    // Weekdays with data since the last timetable change. 25 weekdays = 5 weeks</span>
+    Days = <span class="fn">Table.Combine</span>(<span class="fn">List.Transform</span>(<span class="fn">Table.SelectRows</span>(<span class="fn">Read</span>(<span class="s">"data/trains/files.csv"</span>), <span class="k">each</span> [kind] = <span class="s">"days"</span>)[file], <span class="k">each</span> <span class="fn">Table.SelectColumns</span>(<span class="fn">Read</span>(<span class="s">"data/trains/"</span> &amp; _), {<span class="s">"date"</span>}))),
+    Dates = <span class="fn">Table.TransformColumnTypes</span>(Days, {{<span class="s">"date"</span>, type date}}, <span class="s">"en-US"</span>)[date],
+    FirstFile = #date(2026, 9, 1),
+    Since = <span class="fn">List.Max</span>({Now[start_date], FirstFile}),
+    Weekdays = <span class="fn">List.Count</span>(<span class="fn">List.Select</span>(<span class="fn">List.Distinct</span>(Dates), <span class="k">each</span> _ &gt;= Since and <span class="fn">Date.DayOfWeek</span>(_, Day.Monday) &lt; 5)),
+    Enough = Weekdays &gt;= 25,
+    Used = if Enough then Now else <span class="fn">Table.Last</span>(<span class="fn">Table.SelectRows</span>(Starts, <span class="k">each</span> [start_date] &lt; Now[start_date])),
+    Last = if Enough then LastDay else <span class="fn">Date.AddDays</span>(Now[start_date], -1),
+    First = <span class="fn">List.Max</span>({Used[start_date], <span class="fn">Date.AddDays</span>(Last, -90), FirstFile}),
+    Newer = <span class="fn">Table.SelectRows</span>(Starts, <span class="k">each</span> [start_date] &gt; Used[start_date] and [start_date] &lt;= <span class="fn">Date.From</span>(<span class="fn">DateTime.LocalNow</span>())),
+    Result = #table(type table [first_day = date, last_day_counted = date, last_day = date, timetable = text, new_timetable = date],
+        {{First, Last, LastDay, Used[timetable], if <span class="fn">Table.IsEmpty</span>(Newer) then null else Newer{0}[start_date]}})
+in
+    Result</code></pre></details>
+          <details><summary><strong>fact_trip</strong></summary><pre tabindex="0"><code>let
+    Base = <span class="s">"https://raw.githubusercontent.com"</span>,
+    Folder = <span class="s">"rodrigosjournal/powerbi-portfolio-data/main/data/trains/"</span>,
+    Headers = (binary) =&gt; <span class="fn">Table.PromoteHeaders</span>(<span class="fn">Csv.Document</span>(binary, [Delimiter = <span class="s">","</span>, Encoding = 65001]), [PromoteAllScalars = true]),
+    P = period{0},
+    Files = <span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Headers</span>(<span class="fn">Web.Contents</span>(Base, [RelativePath = Folder &amp; <span class="s">"files.csv"</span>])), {{<span class="s">"first"</span>, type date}, {<span class="s">"last"</span>, type date}}, <span class="s">"en-US"</span>),
+    Needed = <span class="fn">Table.SelectRows</span>(Files, <span class="k">each</span> [kind] = <span class="s">"trips"</span> and (([last] &gt;= P[first_day] and [first] &lt;= P[last_day_counted]) or [last] = P[last_day])),
+    Types = <span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Headers</span>(<span class="fn">Web.Contents</span>(Base, [RelativePath = Folder &amp; <span class="s">"types.csv"</span>])), {{<span class="s">"type_no"</span>, Int64.Type}}, <span class="s">"en-US"</span>),
+    International = <span class="fn">List.Buffer</span>(<span class="fn">Table.SelectRows</span>(Types, <span class="k">each</span> not <span class="fn">List.Contains</span>({<span class="s">"Intercity"</span>, <span class="s">"Intercity direct"</span>, <span class="s">"Sprinter"</span>, <span class="s">"Nachttrein"</span>}, [type]))[type_no]),
+    Rows = <span class="fn">Table.Combine</span>(<span class="fn">List.Transform</span>(Needed[file], <span class="k">each</span> <span class="fn">Headers</span>(<span class="fn">Binary.Decompress</span>(<span class="fn">Web.Contents</span>(Base, [RelativePath = Folder &amp; _]), Compression.GZip)))),
+    Typed = <span class="fn">Table.TransformColumnTypes</span>(Rows, {{<span class="s">"date"</span>, type date}, {<span class="s">"route"</span>, Int64.Type}, {<span class="s">"minute"</span>, Int64.Type}, {<span class="s">"type_no"</span>, Int64.Type}, {<span class="s">"delay"</span>, Int64.Type}, {<span class="s">"cancelled"</span>, Int64.Type}}, <span class="s">"en-US"</span>),
+    Kept = <span class="fn">Table.SelectRows</span>(Typed, <span class="k">each</span> ([date] &gt;= P[first_day] and [date] &lt;= P[last_day_counted]) or [date] = P[last_day]),
+<span class="c">    // One number for the departure: the minute of the day, and 1 more for an international train</span>
+    Departure = <span class="fn">Table.AddColumn</span>(Kept, <span class="s">"dep"</span>, <span class="k">each</span> [minute] * 2 + (if <span class="fn">List.Contains</span>(International, [type_no]) then 1 else 0), Int64.Type),
+    Outcome = <span class="fn">Table.AddColumn</span>(Departure, <span class="s">"result_no"</span>, <span class="k">each</span> if [cancelled] = 1 then 5 else if [delay] &lt; 3 then 1 else if [delay] &lt; 5 then 2 else if [delay] &lt; 15 then 3 else 4, Int64.Type),
+    Result = <span class="fn">Table.SelectColumns</span>(Outcome, {<span class="s">"date"</span>, <span class="s">"route"</span>, <span class="s">"dep"</span>, <span class="s">"type_no"</span>, <span class="s">"delay"</span>, <span class="s">"result_no"</span>})
+in
+    Result</code></pre></details>
+          <details><summary><strong>dim_route</strong></summary><pre tabindex="0"><code>let
+    Base = <span class="s">"https://raw.githubusercontent.com"</span>,
+    Read = (path) =&gt; <span class="fn">Table.PromoteHeaders</span>(<span class="fn">Csv.Document</span>(<span class="fn">Web.Contents</span>(Base, [RelativePath = <span class="s">"rodrigosjournal/powerbi-portfolio-data/main/"</span> &amp; path]), [Delimiter = <span class="s">","</span>, Encoding = 65001]), [PromoteAllScalars = true]),
+    Stations = <span class="fn">Read</span>(<span class="s">"config/train_stations.csv"</span>),
+    Routes = <span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Read</span>(<span class="s">"data/trains/routes.csv"</span>), {{<span class="s">"route"</span>, Int64.Type}}, <span class="s">"en-US"</span>),
+    From = <span class="fn">Table.ExpandTableColumn</span>(<span class="fn">Table.NestedJoin</span>(Routes, {<span class="s">"from_code"</span>}, Stations, {<span class="s">"code"</span>}, <span class="s">"f"</span>), <span class="s">"f"</span>, {<span class="s">"station"</span>}, {<span class="s">"from_station"</span>}),
+    To = <span class="fn">Table.ExpandTableColumn</span>(<span class="fn">Table.NestedJoin</span>(From, {<span class="s">"to_code"</span>}, Stations, {<span class="s">"code"</span>}, <span class="s">"t"</span>), <span class="s">"t"</span>, {<span class="s">"station"</span>}, {<span class="s">"to_station"</span>}),
+    Result = <span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Table.SelectColumns</span>(To, {<span class="s">"route"</span>, <span class="s">"from_station"</span>, <span class="s">"to_station"</span>}), {{<span class="s">"from_station"</span>, type text}, {<span class="s">"to_station"</span>, type text}})
+in
+    Result</code></pre></details>
+          <details><summary><strong>dim_date</strong></summary><pre tabindex="0"><code>let
+    P = period{0},
+    First = <span class="fn">List.Min</span>({P[first_day], <span class="fn">Date.AddDays</span>(P[last_day], -29)}),
+    Days = <span class="fn">Table.FromColumns</span>({<span class="fn">List.Dates</span>(First, <span class="fn">Duration.Days</span>(P[last_day] - First) + 1, #duration(1, 0, 0, 0))}, type table [date = date]),
+    Number = <span class="fn">Table.AddColumn</span>(Days, <span class="s">"day_no"</span>, <span class="k">each</span> <span class="fn">Date.DayOfWeek</span>([date], Day.Monday) + 1, Int64.Type),
+    Name = <span class="fn">Table.AddColumn</span>(Number, <span class="s">"day"</span>, <span class="k">each</span> <span class="fn">Date.DayOfWeekName</span>([date], <span class="s">"en-US"</span>), type text),
+    Group = <span class="fn">Table.AddColumn</span>(Name, <span class="s">"days"</span>, <span class="k">each</span> if [day_no] &gt;= 6 then <span class="s">"Sat–Sun"</span> else <span class="s">"Mon–Fri"</span>, type text),
+    Week = <span class="fn">Table.AddColumn</span>(Group, <span class="s">"week_start"</span>, <span class="k">each</span> <span class="fn">Date.StartOfWeek</span>([date], Day.Monday), type date),
+    InPeriod = <span class="fn">Table.AddColumn</span>(Week, <span class="s">"in_period"</span>, <span class="k">each</span> if [date] &gt;= P[first_day] and [date] &lt;= P[last_day_counted] then 1 else 0, Int64.Type)
+in
+    InPeriod</code></pre></details>
+          <details><summary><strong>dim_time</strong></summary><pre tabindex="0"><code>let
+    Numbers = <span class="fn">Table.FromColumns</span>({{0 .. 2879}}, type table [dep = Int64.Type]),
+    Minute = <span class="fn">Table.AddColumn</span>(Numbers, <span class="s">"minute"</span>, <span class="k">each</span> <span class="fn">Number.IntegerDivide</span>([dep], 2), Int64.Type),
+    Hour = <span class="fn">Table.AddColumn</span>(Minute, <span class="s">"hour"</span>, <span class="k">each</span> <span class="fn">Number.IntegerDivide</span>([minute], 60), Int64.Type),
+    Clock = <span class="fn">Table.AddColumn</span>(Hour, <span class="s">"clock"</span>, <span class="k">each</span> [minute] / 60, type number),
+    Label = <span class="fn">Table.AddColumn</span>(Clock, <span class="s">"leaves_at"</span>, <span class="k">each</span> <span class="fn">Text.From</span>([hour]) &amp; <span class="s">":"</span> &amp; <span class="fn">Text.PadStart</span>(<span class="fn">Text.From</span>(<span class="fn">Number.Mod</span>([minute], 60)), 2, <span class="s">"0"</span>) &amp; (if <span class="fn">Number.Mod</span>([dep], 2) = 1 then <span class="s">"*"</span> else <span class="s">""</span>), type text)
+in
+    Label</code></pre></details>
+          <details><summary><strong>dim_type</strong></summary><pre tabindex="0"><code>let
+    Source = <span class="fn">Csv.Document</span>(<span class="fn">Web.Contents</span>(<span class="s">"https://raw.githubusercontent.com"</span>, [RelativePath = <span class="s">"rodrigosjournal/powerbi-portfolio-data/main/data/trains/types.csv"</span>]), [Delimiter = <span class="s">","</span>, Encoding = 65001]),
+    Headers = <span class="fn">Table.PromoteHeaders</span>(Source, [PromoteAllScalars = true]),
+    Typed = <span class="fn">Table.TransformColumnTypes</span>(Headers, {{<span class="s">"type_no"</span>, Int64.Type}, {<span class="s">"type"</span>, type text}}, <span class="s">"en-US"</span>)
+in
+    Typed</code></pre></details>
+          <details><summary><strong>fact_day</strong></summary><pre tabindex="0"><code>let
+    Base = <span class="s">"https://raw.githubusercontent.com"</span>,
+    Folder = <span class="s">"rodrigosjournal/powerbi-portfolio-data/main/data/trains/"</span>,
+    Read = (file) =&gt; <span class="fn">Table.PromoteHeaders</span>(<span class="fn">Csv.Document</span>(<span class="fn">Web.Contents</span>(Base, [RelativePath = Folder &amp; file]), [Delimiter = <span class="s">","</span>, Encoding = 65001]), [PromoteAllScalars = true]),
+    First = <span class="fn">List.Min</span>(dim_date[date]),
+    Files = <span class="fn">Table.TransformColumnTypes</span>(<span class="fn">Read</span>(<span class="s">"files.csv"</span>), {{<span class="s">"last"</span>, type date}}, <span class="s">"en-US"</span>),
+    Rows = <span class="fn">Table.Combine</span>(<span class="fn">List.Transform</span>(<span class="fn">Table.SelectRows</span>(Files, <span class="k">each</span> [kind] = <span class="s">"days"</span> and [last] &gt;= First)[file], Read)),
+    Typed = <span class="fn">Table.TransformColumnTypes</span>(Rows, {{<span class="s">"date"</span>, type date}, {<span class="s">"arrivals"</span>, Int64.Type}, {<span class="s">"cancelled"</span>, Int64.Type}, {<span class="s">"late3"</span>, Int64.Type}, {<span class="s">"late5"</span>, Int64.Type}, {<span class="s">"late15"</span>, Int64.Type}}, <span class="s">"en-US"</span>),
+    Kept = <span class="fn">Table.SelectRows</span>(Typed, <span class="k">each</span> [date] &gt;= First)
+in
+    Kept</code></pre></details>
+          <details><summary><strong>updated</strong></summary><pre tabindex="0"><code>let
+    Source = <span class="fn">Csv.Document</span>(<span class="fn">Web.Contents</span>(<span class="s">"https://raw.githubusercontent.com"</span>, [RelativePath = <span class="s">"rodrigosjournal/powerbi-portfolio-data/main/data/trains/updated.csv"</span>]), [Delimiter = <span class="s">","</span>, Encoding = 65001]),
+    Headers = <span class="fn">Table.PromoteHeaders</span>(Source, [PromoteAllScalars = true]),
+    Typed = <span class="fn">Table.TransformColumnTypes</span>(Headers, {{<span class="s">"updated_dutch_time"</span>, type datetime}, {<span class="s">"data_until"</span>, type date}}, <span class="s">"en-US"</span>),
+    Result = <span class="fn">Table.SelectColumns</span>(Typed, {<span class="s">"table"</span>, <span class="s">"updated_dutch_time"</span>, <span class="s">"data_until"</span>})
+in
+    Result</code></pre></details>
+</div>        </div>
+      </details>
+      <details class="grp-d"><summary><strong>Small tables made in DAX (5)</strong><span>They fill the buttons and the chart labels</span></summary>
+        <div class="in">
+<div class="ms">          <details><summary><strong>late_from</strong><span>From how many minutes a train is late</span></summary><pre tabindex="0"><code>late_from =
+<span class="fn">DATATABLE</span>(
+  <span class="s">"minutes"</span>, INTEGER,
+  <span class="s">"late_from"</span>, STRING,
+  {{3, <span class="s">"3 min"</span>}, {5, <span class="s">"5 min"</span>}, {15, <span class="s">"15 min"</span>}}
+)</code></pre></details>
+          <details><summary><strong>leave_after</strong><span>The earliest departure</span></summary><pre tabindex="0"><code>leave_after =
+<span class="fn">SELECTCOLUMNS</span>(
+  <span class="fn">GENERATESERIES</span>(5, 23, 1),
+  <span class="s">"after_hour"</span>,
+  [Value],
+  <span class="s">"leave_after"</span>,
+  [Value] &amp; <span class="s">":00"</span>
+)</code></pre></details>
+          <details><summary><strong>leave_before</strong><span>The latest departure</span></summary><pre tabindex="0"><code>leave_before =
+<span class="fn">SELECTCOLUMNS</span>(
+  <span class="fn">GENERATESERIES</span>(6, 24, 1),
+  <span class="s">"before_hour"</span>,
+  [Value],
+  <span class="s">"leave_before"</span>,
+  [Value] &amp; <span class="s">":00"</span>
+)</code></pre></details>
+          <details><summary><strong>compare</strong><span>The three bars of “If it goes wrong”</span></summary><pre tabindex="0"><code>compare =
+<span class="fn">DATATABLE</span>(
+  <span class="s">"no"</span>, INTEGER,
+  <span class="s">"which"</span>, STRING,
+  {{1, <span class="s">"Most often on time"</span>}, {2, <span class="s">"All in your time"</span>}, {3, <span class="s">"Least often on time"</span>}}
+)</code></pre></details>
+          <details><summary><strong>dim_result</strong><span>The names of the five results</span></summary><pre tabindex="0"><code>dim_result =
+<span class="fn">DATATABLE</span>(
+  <span class="s">"result_no"</span>, INTEGER,
+  <span class="s">"result"</span>, STRING,
+  {{1, <span class="s">"Under 3 min"</span>}, {2, <span class="s">"3 to 5 min"</span>}, {3, <span class="s">"5 to 15 min"</span>}, {4, <span class="s">"15 min or more"</span>}, {5, <span class="s">"Cancelled"</span>}}
+)</code></pre></details>
+</div>        </div>
+      </details>
+    </div>
+  </section>
+
+  <p class="note">Only direct trains between 24 big stations are included. On time means less than 3 minutes late at arrival, the limit used in the Netherlands since 2025. A cancelled train is not on time. A train is shown only if it ran on at least half of the days counted, and at least 20 weekdays or 8 weekend days. 9 September 2026 is not counted: more than half of all trains were cancelled that day. The report shows how often trains were late, not why, and past results do not say how your next train will run. Data: <a href="https://www.rijdendetreinen.nl/en/open-data">Rijden de Treinen</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; delays were combined per route. They do not endorse this project.</p>
+</main>
+
+<footer>
+    <div class="wrap">
+        <span>© <span id="year"></span> Rodrigo Flores Ayala · Amsterdam</span>
+    </div>
+</footer>
+
+<script>
+// Paste the Power BI "Publish to web" link between the quotes:
+const REPORT_URL = "https://app.powerbi.com/view?r=eyJrIjoiZDE4ZDA1OTEtOWMyNS00OTlhLWFlZWItMDQ1ZjdkNTZmNDc0IiwidCI6IjE0YWFlY2YzLWEwNzUtNGZkYS05YWI5LTdhNzNjNzlmZTFkZSJ9";
+
+const wide = matchMedia("(min-width:901px)");
+const showReport = () => {
+  if (!wide.matches || !REPORT_URL.startsWith("https://app.powerbi.com/view?r=") || document.querySelector(".frame")) return;
+  const f = document.createElement("iframe");
+  f.src = REPORT_URL;
+  f.title = "Train Monitor, interactive Power BI report";
+  f.allowFullscreen = true;
+  const box = document.createElement("div");
+  box.className = "frame";
+  box.append(f);
+  $("desktop").replaceChildren(box);
+};
+wide.addEventListener("change", showReport);
+
+const $ = id => document.getElementById(id);
+$("full").href = REPORT_URL;
+showReport();
+$("year").textContent = new Date().getFullYear();
+
+/* Mobile menu */
+const menuBtn = $("menuToggle"), menu = $("menuPanel");
+const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu"); document.body.classList.toggle("menu-open", open); };
+menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(menu.hidden); });
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
+addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu(false); });
+
+const nav = $("nav");
+const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+(function () {
+  const btn = $("themeToggle"), root = document.documentElement;
+  const sync = () => btn.setAttribute("aria-label", root.getAttribute("data-theme") === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  sync();
+  btn.addEventListener("click", () => {
+    const dark = root.getAttribute("data-theme") !== "dark";
+    if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    sync();
+  });
+})();
+
+/* The last day in the data. Stays hidden if the file cannot be read */
+fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/trains/updated.csv")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => {
+    const [head, ...rows] = t.trim().split(/\r?\n/).map(l => l.split(",")), day = rows.map(x => x[head.indexOf("data_until")]).sort().pop();
+    const u = document.getElementById("until");
+    u.textContent = "Data until " + new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) + ". "; u.hidden = false;
+  }).catch(() => {});
+</script>
+</body>
+</html>

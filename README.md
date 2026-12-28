@@ -29,3 +29,8 @@ Your tenant admin setting "Publish to web" must be enabled. Add a mobile layout 
 - energy.html: report page. On phones it shows one picture and asks to open the page on a laptop, until there is a mobile version. A first version with live prices is in the git history (commit 92c7d9b).
 - img/energy-model.png: screenshot of the model view in Power BI. The measures on the page are the same as in model/energy/measures.tmdl of the data repository.
 - The ASML Monitor and Bank Monitor cards on index.html are hidden with the "hidden" attribute. Their pages still work.
+
+## Train Monitor
+
+- trains.html: report page, built like energy.html. Two texts say that daily updates start in January 2027 (trains.html and the card on index.html): change them when the daily data is in the report, and add OVapi to the sources.
+- img/trains-model.png: screenshot of the model view in Power BI. The measures are the same as in model/trains/measures.tmdl of the data repository.

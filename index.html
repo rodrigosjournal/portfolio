@@ -98,6 +98,16 @@
                         <p class="pf-src">Data: Bundesnetzagentur | SMARD.de and energy-charts.info</p>
                     </div>
                 </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/trains-card.png" alt="How often each train from Amsterdam to Utrecht between 7:00 and 9:00 was on time, from the Train Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker"><span class="pf-tool">Power BI</span>Train Monitor <span class="pf-open">Open the report ↗</span></p>
+                        <h3>How often is your train on time?</h3>
+                        <p>Compare each departure, hour and day for direct trains between 24 big Dutch stations. Daily updates start in January 2027.</p>
+                        <p class="pf-src" id="trainsUntil" hidden></p>
+                        <p class="pf-src">Data: Rijden de Treinen</p>
+                    </div>
+                </a>
                 <!-- ASML Monitor and Bank Monitor are hidden for now. Remove the word "hidden" to show them again -->
                 <a class="pf-card" hidden href="#" target="_blank" rel="noopener">
                     <div class="pf-shot"><img src="img/asml-card.png" alt="New orders for each euro of machines sold by ASML since 2018, from the ASML Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
@@ -223,6 +233,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 /* Power BI and Excel portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
   "energy.html",  /* Energy Cost Monitor */
+  "trains.html",  /* Train Monitor */
   "asml.html",  /* ASML Monitor */
   "bank.html"   /* Bank Monitor */
 ];
@@ -257,6 +268,15 @@ fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/
     const date = new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(",", "");
     const b = document.createElement("strong"); b.textContent = date + ", " + time;
     $("energyUpdate").append("Last update: ", b); $("energyUpdate").hidden = false;
+  }).catch(() => {});
+
+/* Train Monitor card: the last day in the data. Stays hidden if the file cannot be read */
+fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/trains/updated.csv")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => {
+    const [head, ...rows] = t.trim().split(/\r?\n/).map(l => l.split(",")), day = rows.map(x => x[head.indexOf("data_until")]).sort().pop();
+    const b = document.createElement("strong"); b.textContent = new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(",", "");
+    $("trainsUntil").append("Data until: ", b); $("trainsUntil").hidden = false;
   }).catch(() => {});
 
 /* Photo carousels */
