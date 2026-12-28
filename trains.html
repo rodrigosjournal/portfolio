@@ -103,7 +103,7 @@
   <section class="report" aria-label="Power BI report">
     <div class="desktop" id="desktop"><p class="wait">The report will appear here soon.</p></div>
     <div class="phone">
-      <img src="img/trains.jpg" width="1600" height="900" alt="Train Monitor report: how often each train from Amsterdam Centraal to Utrecht Centraal between 7:00 and 9:00 was on time. The 7:24 was most often on time, 85%">
+      <img src="img/trains.jpg" width="1600" height="900" alt="Train Monitor report: how often each train from Amsterdam Centraal to Utrecht Centraal between 7:00 and 9:00 was on time. The 7:24 and 7:34 were most often on time, 85%">
       <p>Please open this page on a laptop to use the report.</p>
     </div>
   </section>
@@ -165,9 +165,9 @@ Train on time =
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
 <span class="k">VAR</span> c = <span class="fn">SELECTEDVALUE</span>(compare[no])
-<span class="k">VAR</span> hi = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[dep])
-<span class="k">VAR</span> lo = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[dep])
-<span class="k">VAR</span> s = <span class="fn">FILTER</span>(t, c = 2 || (c = 1 &amp;&amp; dim_time[dep] = hi) || (c = 3 &amp;&amp; dim_time[dep] = lo))
+<span class="k">VAR</span> hi = <span class="fn">MAXX</span>(t, [v])
+<span class="k">VAR</span> lo = <span class="fn">MINX</span>(t, [v])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(t, c = 2 || (c = 1 &amp;&amp; [v] = hi) || (c = 3 &amp;&amp; [v] = lo))
 <span class="k">RETURN</span>
   <span class="fn">DIVIDE</span>(<span class="fn">SUMX</span>(s, [Trains]), <span class="fn">SUMX</span>(s, [n]))</code></pre></details>
       <details><summary><strong>Colours of the week</strong><span>Green for the 20% of boxes most often on time, red for the 20% least often.</span></summary><pre tabindex="0"><code>Hour colour =
@@ -208,8 +208,8 @@ Train on time =
   <span class="fn">IF</span>(
     <span class="fn">ISBLANK</span>([Share highest]),
     <span class="s">"No regular direct trains at this time"</span>,
-    <span class="s">"The "</span> &amp; [Highest train] &amp; <span class="s">" was most often on time: "</span>
-      &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+    <span class="s">"The "</span> &amp; [Highest train] &amp; <span class="fn">IF</span>([Trains sharing highest] &gt; 1, <span class="s">" were"</span>, <span class="s">" was"</span>)
+      &amp; <span class="s">" most often on time: "</span> &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
   )
 )</code></pre></details>
     </div>
@@ -316,7 +316,7 @@ Train on time =
     &amp;&amp; [Days this train ran] &gt;= [Minimum days],
     [On time]
   )</code></pre></details>
-          <details><summary><strong>Highest departure</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+          <details><summary><strong>Trains sharing highest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
   <span class="fn">CALCULATETABLE</span>(
@@ -335,8 +335,8 @@ Train on time =
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
 <span class="k">RETURN</span>
-  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[dep])</code></pre></details>
-          <details><summary><strong>Lowest departure</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
+  <span class="fn">COUNTROWS</span>(<span class="fn">TOPN</span>(1, t, [v], DESC))</code></pre></details>
+          <details><summary><strong>Trains sharing lowest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
   <span class="fn">CALCULATETABLE</span>(
@@ -355,7 +355,7 @@ Train on time =
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
 <span class="k">RETURN</span>
-  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[dep])</code></pre></details>
+  <span class="fn">COUNTROWS</span>(<span class="fn">TOPN</span>(1, t, [v], ASC))</code></pre></details>
           <details><summary><strong>Share highest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
@@ -375,7 +375,7 @@ Train on time =
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
 <span class="k">RETURN</span>
-  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), [v])</code></pre></details>
+  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC), [v])</code></pre></details>
           <details><summary><strong>Share lowest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
@@ -395,7 +395,7 @@ Train on time =
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
 <span class="k">RETURN</span>
-  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), [v])</code></pre></details>
+  <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC), [v])</code></pre></details>
           <details><summary><strong>Share all shown</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
@@ -455,9 +455,9 @@ Train on time =
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
 <span class="k">VAR</span> c = <span class="fn">SELECTEDVALUE</span>(compare[no])
-<span class="k">VAR</span> hi = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[dep])
-<span class="k">VAR</span> lo = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[dep])
-<span class="k">VAR</span> s = <span class="fn">FILTER</span>(t, c = 2 || (c = 1 &amp;&amp; dim_time[dep] = hi) || (c = 3 &amp;&amp; dim_time[dep] = lo))
+<span class="k">VAR</span> hi = <span class="fn">MAXX</span>(t, [v])
+<span class="k">VAR</span> lo = <span class="fn">MINX</span>(t, [v])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(t, c = 2 || (c = 1 &amp;&amp; [v] = hi) || (c = 3 &amp;&amp; [v] = lo))
 <span class="k">RETURN</span>
   <span class="fn">DIVIDE</span>(<span class="fn">SUMX</span>(s, [Trains]), <span class="fn">SUMX</span>(s, [n]))</code></pre></details>
           <details><summary><strong>Route on time</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>([One route] = 1, [On time])</code></pre></details>
@@ -482,8 +482,21 @@ Train on time =
     ),
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], DESC)
+<span class="k">VAR</span> n = <span class="fn">COUNTROWS</span>(x)
+<span class="k">VAR</span> one = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, x, dim_time[dep], ASC), dim_time[leaves_at])
+<span class="k">VAR</span> other = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, x, dim_time[dep], DESC), dim_time[leaves_at])
 <span class="k">RETURN</span>
-  <span class="fn">COALESCE</span>(<span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC), dim_time[leaves_at]), <span class="s">"–"</span>)</code></pre></details>
+  <span class="fn">SWITCH</span>(
+    <span class="fn">TRUE</span>(),
+    n = 0,
+    <span class="s">"–"</span>,
+    n = 1,
+    one,
+    n = 2,
+    one &amp; <span class="s">" and "</span> &amp; other,
+    one &amp; <span class="s">" and "</span> &amp; n - 1 &amp; <span class="s">" more"</span>
+  )</code></pre></details>
           <details><summary><strong>Lowest train</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
@@ -502,8 +515,21 @@ Train on time =
     ),
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], ASC)
+<span class="k">VAR</span> n = <span class="fn">COUNTROWS</span>(x)
+<span class="k">VAR</span> one = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, x, dim_time[dep], ASC), dim_time[leaves_at])
+<span class="k">VAR</span> other = <span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, x, dim_time[dep], DESC), dim_time[leaves_at])
 <span class="k">RETURN</span>
-  <span class="fn">COALESCE</span>(<span class="fn">MAXX</span>(<span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC), dim_time[leaves_at]), <span class="s">"–"</span>)</code></pre></details>
+  <span class="fn">SWITCH</span>(
+    <span class="fn">TRUE</span>(),
+    n = 0,
+    <span class="s">"–"</span>,
+    n = 1,
+    one,
+    n = 2,
+    one &amp; <span class="s">" and "</span> &amp; other,
+    one &amp; <span class="s">" and "</span> &amp; n - 1 &amp; <span class="s">" more"</span>
+  )</code></pre></details>
           <details><summary><strong>Card highest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
 <span class="k">VAR</span> b = [Leave before]
 <span class="k">VAR</span> t =
@@ -522,11 +548,12 @@ Train on time =
     ),
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
-<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], DESC, dim_time[dep], ASC)
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], DESC)
 <span class="k">RETURN</span>
   <span class="fn">IF</span>(
     <span class="fn">COUNTROWS</span>(t) &gt; 0,
-    <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time, "</span> &amp; <span class="fn">MAXX</span>(x, [n]) &amp; <span class="s">" trains counted"</span>,
+    <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time, "</span> &amp; <span class="fn">SUMX</span>(x, [n])
+      &amp; <span class="s">" trains counted"</span> &amp; <span class="fn">IF</span>(<span class="fn">COUNTROWS</span>(x) &gt; 1, <span class="s">" together"</span>, <span class="s">""</span>),
     <span class="s">" "</span>
   )</code></pre></details>
           <details><summary><strong>Card lowest</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = [Leave after]
@@ -547,11 +574,12 @@ Train on time =
     ),
     <span class="fn">REMOVEFILTERS</span>(dim_result)
   )
-<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], ASC, dim_time[dep], DESC)
+<span class="k">VAR</span> x = <span class="fn">TOPN</span>(1, t, [v], ASC)
 <span class="k">RETURN</span>
   <span class="fn">IF</span>(
     <span class="fn">COUNTROWS</span>(t) &gt; 0,
-    <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time, "</span> &amp; <span class="fn">MAXX</span>(x, [n]) &amp; <span class="s">" trains counted"</span>,
+    <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(x, [v]), <span class="s">"0%"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" on time, "</span> &amp; <span class="fn">SUMX</span>(x, [n])
+      &amp; <span class="s">" trains counted"</span> &amp; <span class="fn">IF</span>(<span class="fn">COUNTROWS</span>(x) &gt; 1, <span class="s">" together"</span>, <span class="s">""</span>),
     <span class="s">" "</span>
   )</code></pre></details>
           <details><summary><strong>Text all shown</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="fn">ISBLANK</span>([Share all shown]), <span class="s">"–"</span>, <span class="fn">FORMAT</span>([Share all shown], <span class="s">"0%"</span>, <span class="s">"en-US"</span>))</code></pre></details>
@@ -585,8 +613,8 @@ Train on time =
   <span class="fn">IF</span>(
     <span class="fn">ISBLANK</span>([Share highest]),
     <span class="s">"No regular direct trains at this time"</span>,
-    <span class="s">"The "</span> &amp; [Highest train] &amp; <span class="s">" was most often on time: "</span>
-      &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
+    <span class="s">"The "</span> &amp; [Highest train] &amp; <span class="fn">IF</span>([Trains sharing highest] &gt; 1, <span class="s">" were"</span>, <span class="s">" was"</span>)
+      &amp; <span class="s">" most often on time: "</span> &amp; <span class="fn">FORMAT</span>([Share highest], <span class="s">"0%"</span>, <span class="s">"en-US"</span>)
   )
 )</code></pre></details>
           <details><summary><strong>Note route</strong></summary><pre tabindex="0"><code>[Route] &amp; <span class="s">", "</span>
