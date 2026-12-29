@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Train Monitor · Rodrigo Flores Ayala</title>
-    <meta name="description" content="Interactive Power BI report on Dutch trains: how often each train is on time, for 345 routes between 24 big stations.">
+    <meta name="description" content="Interactive Power BI report on Dutch trains: how often each train is on time, for 414 routes between 26 big stations.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://rodrigofloresayala.com/trains.html">
     <meta property="og:title" content="Train Monitor · Rodrigo Flores Ayala">
-    <meta property="og:description" content="Interactive Power BI report on Dutch trains: how often each train is on time, for 345 routes between 24 big stations.">
+    <meta property="og:description" content="Interactive Power BI report on Dutch trains: how often each train is on time, for 414 routes between 26 big stations.">
     <meta property="og:image" content="https://rodrigofloresayala.com/img/trains.jpg">
     <meta name="twitter:card" content="summary_large_image">
     <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
@@ -96,7 +96,7 @@
   <p class="eyebrow">Power BI · public data</p>
   <h1>Train Monitor</h1>
   <div class="rep-top">
-    <p class="intro">How often is your train on time? Choose two of 24 big Dutch stations and compare each departure, each hour of the week and the last day in the data. <span id="until" hidden></span>Daily updates start in January 2027.</p>
+    <p class="intro">How often is your train on time? Choose two of 26 big Dutch stations and compare each departure, each hour of the week and the last day in the data. <span id="until" hidden></span>Daily updates start in January 2027.</p>
     <a class="rep-full" id="full" href="#" target="_blank" rel="noopener">Open full screen ↗</a>
   </div>
 
@@ -110,11 +110,11 @@
 
   <section class="model" aria-labelledby="modelTitle">
     <h2 id="modelTitle">Behind the report</h2>
-    <p class="lead">The report has 2.1 million train records, collected with GitHub Actions without manual input. Power BI refreshes every morning and does the calculations in DAX. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data">See the code and data</a>.</p>
+    <p class="lead">The report has 2.5 million train records, collected with GitHub Actions without manual input. Power BI refreshes every morning and does the calculations in DAX. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data">See the code and data</a>.</p>
     <h3>Relationships</h3>
     <img class="shot" src="img/trains-model.png" width="1299" height="749" loading="lazy" alt="Model view in Power BI. dim_date, dim_route, dim_time, dim_type and dim_result filter fact_trip, one to many. dim_date also filters fact_day, one to many.">
     <p class="key">Screenshot of the model view in Power BI. <b>1</b> = one row, <b>∗</b> = many rows. The arrow shows the filter direction.</p>
-    <p class="txt">One row in fact_trip is one direct train between two of the 24 stations on one day. One row in fact_day is one day of all trains in the Netherlands. The small tables that fill the buttons have no relationship on purpose, so they are not in the picture: DAX reads the choice.</p>
+    <p class="txt">One row in fact_trip is one direct train between two of the 26 stations on one day. One row in fact_day is one day of all trains in the Netherlands. The small tables that fill the buttons have no relationship on purpose, so they are not in the picture: DAX reads the choice.</p>
     <h3>Main calculations</h3>
     <p class="txt">Click a name to open or close the code.</p>
     <div class="dax">
@@ -1088,7 +1088,7 @@ in
     </div>
   </section>
 
-  <p class="note">Only direct trains between 24 big stations are included. On time means less than 3 minutes late at arrival, the limit used in the Netherlands since 2025. A cancelled train is not on time. A train is shown only if it ran on at least half of the days counted, and at least 20 weekdays or 8 weekend days. 9 September 2026 is not counted: more than half of all trains were cancelled that day. The report shows how often trains were late, not why, and past results do not say how your next train will run. Data: <a href="https://www.rijdendetreinen.nl/en/open-data">Rijden de Treinen</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; delays were combined per route. They do not endorse this project.</p>
+  <p class="note">Only direct trains between 26 big stations are included. On time means less than 3 minutes late at arrival, the limit used in the Netherlands since 2025. A cancelled train is not on time. A train is shown only if it ran on at least half of the days counted, and at least 20 weekdays or 8 weekend days. 9 September 2026 is not counted: more than half of all trains were cancelled that day. The report shows how often trains were late, not why, and past results do not say how your next train will run. Data: <a href="https://www.rijdendetreinen.nl/en/open-data">Rijden de Treinen</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; delays were combined per route. They do not endorse this project.</p>
 </main>
 
 <footer>
