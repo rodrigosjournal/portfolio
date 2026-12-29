@@ -34,3 +34,9 @@ Your tenant admin setting "Publish to web" must be enabled. Add a mobile layout 
 
 - trains.html: report page, built like energy.html. Two texts say that daily updates start in January 2027 (trains.html and the card on index.html): change them when the daily data is in the report, and add OVapi to the sources.
 - img/trains-model.png: screenshot of the model view in Power BI. The measures are the same as in model/trains/measures.tmdl of the data repository.
+
+## Form 8-K Risk Monitor
+
+- risk.html: report page, built like trains.html. The last day comes from data/filings/updated.csv of the data repository.
+- img/risk-model.png: screenshot of the model view in Power BI. The measures are the same as in model/filings/measures.tmdl of the data repository.
+- img/risk-card.png: chart with the data of 28 December 2026. It does not update itself.
