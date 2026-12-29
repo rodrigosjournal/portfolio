@@ -103,7 +103,7 @@
   <section class="report" aria-label="Power BI report">
     <div class="desktop" id="desktop"><p class="wait">The report will appear here soon.</p></div>
     <div class="phone">
-      <img src="img/energy-1.jpg" width="1600" height="900" alt="Energy Cost Monitor report: average electricity price for each month and hour of 2026, cheapest around 13:00">
+      <img src="img/energy-1.jpg" width="1600" height="900" alt="Energy Cost Monitor report: average electricity price for each month and hour of 2026, and the cheapest hours of each month">
       <p>Please open this page on a laptop to use the report. A mobile version is coming.</p>
     </div>
   </section>
@@ -127,6 +127,25 @@
   )
 
 Saving for 10 kWh = 10 * ([Expensive hours] - [Cheap hours])</code></pre></details>
+      <details><summary><strong>Cheapest hours of each month</strong><span>Takes the average price of each hour in the month, keeps the 4 lowest, and joins hours that follow each other into one text, for example 12–16.</span></summary><pre tabindex="0"><code>Text cheap hours 1 =
+<span class="k">VAR</span> a = <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([p]))
+<span class="k">VAR</span> c = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">TOPN</span>(4, a, [p], ASC, dim_hour[hour], ASC), <span class="s">"h"</span>, dim_hour[hour])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(c, <span class="k">NOT</span> (([h] - 1) <span class="k">IN</span> c))
+<span class="k">VAR</span> t =
+  <span class="fn">ADDCOLUMNS</span>(
+    s,
+    <span class="s">"e"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">MINX</span>(<span class="fn">FILTER</span>(c, [h] &gt;= b &amp;&amp; <span class="k">NOT</span> (([h] + 1) <span class="k">IN</span> c)), [h]) + 1,
+    <span class="s">"k"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">COUNTROWS</span>(<span class="fn">FILTER</span>(s, [h] &lt;= b))
+  )
+<span class="k">VAR</span> r = <span class="fn">CONCATENATEX</span>(<span class="fn">FILTER</span>(t, [k] = 1), [h] &amp; <span class="s">"–"</span> &amp; [e], <span class="s">", "</span>, [h], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(r = <span class="s">""</span>, <span class="fn">UNICHAR</span>(160), r)</code></pre></details>
       <details><summary><strong>Yearly cost</strong><span>Spreads the yearly use over the hours, and multiplies it by the average price of each month and hour.</span></summary><pre tabindex="0"><code>Cost =
 <span class="k">VAR</span> k = [kWh a year]
 <span class="k">VAR</span> a = <span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour), <span class="s">"s"</span>, [Use share])
@@ -162,7 +181,7 @@ Saving for 10 kWh = 10 * ([Expensive hours] - [Cheap hours])</code></pre></detai
     &amp; <span class="fn">FORMAT</span>([Moved], <span class="s">"0%"</span>) &amp; <span class="s">" could save "</span>
     &amp; <span class="fn">FORMAT</span>([Saving in a year], <span class="s">"€#,##0"</span>, <span class="s">"en-US"</span>)</code></pre></details>
     </div>
-    <h3>All DAX measures (110)</h3>
+    <h3>All DAX measures (114)</h3>
     <p class="txt">Grouped by report page, in the same folders as in the Power BI model. Open a group, then a measure.</p>
     <div class="dax">
       <details class="grp-d"><summary><strong>Date and update (6)</strong><span>Which day it is in the Netherlands, and when the data was last updated</span></summary>
@@ -197,9 +216,9 @@ Saving for 10 kWh = 10 * ([Expensive hours] - [Cheap hours])</code></pre></detai
           </div>
         </div>
       </details>
-      <details class="grp-d"><summary><strong>Cheapest hours (13)</strong><span>Average prices, cheapest hours and what you save</span></summary>
+      <details class="grp-d"><summary><strong>Cheapest hours (17)</strong><span>Average prices, cheapest hours and what you save</span></summary>
         <div class="in">
-          <h4>Numbers (7)</h4>
+          <h4>Numbers (8)</h4>
           <div class="ms">
           <details><summary><strong>Price</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> t = [Today]
 <span class="k">RETURN</span>
@@ -217,15 +236,12 @@ Saving for 10 kWh = 10 * ([Expensive hours] - [Cheap hours])</code></pre></detai
     <span class="fn">AVERAGEX</span>(<span class="fn">TOPN</span>(4, <span class="fn">CALCULATETABLE</span>(fact_hour), fact_hour[price], DESC), fact_hour[price])
   )</code></pre></details>
           <details><summary><strong>Saving for 10 kWh</strong></summary><pre tabindex="0"><code>10 * ([Expensive hours] - [Cheap hours])</code></pre></details>
-          <details><summary><strong>Cheapest hour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = <span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price])
-<span class="k">RETURN</span>
-  <span class="fn">MINX</span>(<span class="fn">TOPN</span>(1, a, [p], ASC, dim_hour[hour], ASC), dim_hour[hour])</code></pre></details>
-          <details><summary><strong>Most expensive hour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = <span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price])
-<span class="k">RETURN</span>
-  <span class="fn">MINX</span>(<span class="fn">TOPN</span>(1, a, [p], DESC, dim_hour[hour], ASC), dim_hour[hour])</code></pre></details>
+          <details><summary><strong>Space cheap hours 1</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>([Price]), 1)</code></pre></details>
+          <details><summary><strong>Space cheap hours 2</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>([Price]), 1)</code></pre></details>
+          <details><summary><strong>Space cheap hours 3</strong></summary><pre tabindex="0"><code><span class="fn">IF</span>(<span class="k">NOT</span> <span class="fn">ISBLANK</span>([Price]), 1)</code></pre></details>
           <details><summary><strong>Heat price</strong></summary><pre tabindex="0"><code>[Price]</code></pre></details>
           </div>
-          <h4>Texts and colours (6)</h4>
+          <h4>Texts and colours (9)</h4>
           <div class="ms">
           <details><summary><strong>Saving colour</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> v = [Saving for 10 kWh]
 <span class="k">RETURN</span>
@@ -235,8 +251,136 @@ Saving for 10 kWh = 10 * ([Expensive hours] - [Cheap hours])</code></pre></detai
     <span class="s">"#B9C2F7"</span>
   )</code></pre></details>
           <details><summary><strong>Selected year</strong></summary><pre tabindex="0"><code><span class="fn">SELECTEDVALUE</span>(dim_date[year], <span class="s">"all years"</span>)</code></pre></details>
-          <details><summary><strong>Title hours</strong></summary><pre tabindex="0"><code><span class="s">"Electricity is cheapest around "</span> &amp; [Cheapest hour] &amp; <span class="s">":00 and most expensive around "</span>
-  &amp; [Most expensive hour] &amp; <span class="s">":00"</span></code></pre></details>
+          <details><summary><strong>Text cheap hours 1</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([p]))
+<span class="k">VAR</span> c = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">TOPN</span>(4, a, [p], ASC, dim_hour[hour], ASC), <span class="s">"h"</span>, dim_hour[hour])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(c, <span class="k">NOT</span> (([h] - 1) <span class="k">IN</span> c))
+<span class="k">VAR</span> t =
+  <span class="fn">ADDCOLUMNS</span>(
+    s,
+    <span class="s">"e"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">MINX</span>(<span class="fn">FILTER</span>(c, [h] &gt;= b &amp;&amp; <span class="k">NOT</span> (([h] + 1) <span class="k">IN</span> c)), [h]) + 1,
+    <span class="s">"k"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">COUNTROWS</span>(<span class="fn">FILTER</span>(s, [h] &lt;= b))
+  )
+<span class="k">VAR</span> r = <span class="fn">CONCATENATEX</span>(<span class="fn">FILTER</span>(t, [k] = 1), [h] &amp; <span class="s">"–"</span> &amp; [e], <span class="s">", "</span>, [h], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(r = <span class="s">""</span>, <span class="fn">UNICHAR</span>(160), r)</code></pre></details>
+          <details><summary><strong>Text cheap hours 2</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([p]))
+<span class="k">VAR</span> c = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">TOPN</span>(4, a, [p], ASC, dim_hour[hour], ASC), <span class="s">"h"</span>, dim_hour[hour])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(c, <span class="k">NOT</span> (([h] - 1) <span class="k">IN</span> c))
+<span class="k">VAR</span> t =
+  <span class="fn">ADDCOLUMNS</span>(
+    s,
+    <span class="s">"e"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">MINX</span>(<span class="fn">FILTER</span>(c, [h] &gt;= b &amp;&amp; <span class="k">NOT</span> (([h] + 1) <span class="k">IN</span> c)), [h]) + 1,
+    <span class="s">"k"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">COUNTROWS</span>(<span class="fn">FILTER</span>(s, [h] &lt;= b))
+  )
+<span class="k">VAR</span> r = <span class="fn">CONCATENATEX</span>(<span class="fn">FILTER</span>(t, [k] = 2), [h] &amp; <span class="s">"–"</span> &amp; [e], <span class="s">", "</span>, [h], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(r = <span class="s">""</span>, <span class="fn">UNICHAR</span>(160), r)</code></pre></details>
+          <details><summary><strong>Text cheap hours 3</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([p]))
+<span class="k">VAR</span> c = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">TOPN</span>(4, a, [p], ASC, dim_hour[hour], ASC), <span class="s">"h"</span>, dim_hour[hour])
+<span class="k">VAR</span> s = <span class="fn">FILTER</span>(c, <span class="k">NOT</span> (([h] - 1) <span class="k">IN</span> c))
+<span class="k">VAR</span> t =
+  <span class="fn">ADDCOLUMNS</span>(
+    s,
+    <span class="s">"e"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">MINX</span>(<span class="fn">FILTER</span>(c, [h] &gt;= b &amp;&amp; <span class="k">NOT</span> (([h] + 1) <span class="k">IN</span> c)), [h]) + 1,
+    <span class="s">"k"</span>,
+    <span class="k">VAR</span> b = [h]
+    <span class="k">RETURN</span>
+      <span class="fn">COUNTROWS</span>(<span class="fn">FILTER</span>(s, [h] &lt;= b))
+  )
+<span class="k">VAR</span> r = <span class="fn">CONCATENATEX</span>(<span class="fn">FILTER</span>(t, [k] &gt;= 3), [h] &amp; <span class="s">"–"</span> &amp; [e], <span class="s">", "</span>, [h], ASC)
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(r = <span class="s">""</span>, <span class="fn">UNICHAR</span>(160), r)</code></pre></details>
+          <details><summary><strong>Text cheap part of day</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a = <span class="fn">FILTER</span>(<span class="fn">ADDCOLUMNS</span>(<span class="fn">ALL</span>(dim_hour[hour]), <span class="s">"p"</span>, [Price]), <span class="k">NOT</span> <span class="fn">ISBLANK</span>([p]))
+<span class="k">VAR</span> c = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">TOPN</span>(4, a, [p], ASC, dim_hour[hour], ASC), <span class="s">"h"</span>, dim_hour[hour])
+<span class="k">RETURN</span>
+  <span class="fn">IF</span>(
+    <span class="fn">COUNTROWS</span>(c) &gt; 0,
+    <span class="fn">IF</span>(
+      <span class="fn">COUNTROWS</span>(<span class="fn">FILTER</span>(c, [h] &gt;= 10 &amp;&amp; [h] &lt;= 17)) = 4,
+      <span class="s">"midday"</span>,
+      <span class="fn">IF</span>(<span class="fn">COUNTROWS</span>(<span class="fn">FILTER</span>(c, [h] &lt;= 7 || [h] &gt;= 22)) = 4, <span class="s">"night"</span>, <span class="s">"both"</span>)
+    )
+  )</code></pre></details>
+          <details><summary><strong>Title hours</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a =
+  <span class="fn">ADDCOLUMNS</span>(
+    <span class="fn">ALLSELECTED</span>(dim_date[month], dim_date[month_no]),
+    <span class="s">"k"</span>,
+    [Text cheap part of day]
+  )
+<span class="k">VAR</span> noon = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">FILTER</span>(a, [k] = <span class="s">"midday"</span>), <span class="s">"n"</span>, dim_date[month_no])
+<span class="k">VAR</span> noonStart =
+  <span class="fn">ADDCOLUMNS</span>(
+    <span class="fn">FILTER</span>(noon, <span class="k">NOT</span> (([n] - 1) <span class="k">IN</span> noon)),
+    <span class="s">"e"</span>,
+    <span class="k">VAR</span> b = [n]
+    <span class="k">RETURN</span>
+      <span class="fn">MINX</span>(<span class="fn">FILTER</span>(noon, [n] &gt;= b &amp;&amp; <span class="k">NOT</span> (([n] + 1) <span class="k">IN</span> noon)), [n])
+  )
+<span class="k">VAR</span> noonText =
+  <span class="fn">IF</span>(
+    <span class="fn">COUNTROWS</span>(noon) &gt; 0,
+    <span class="s">"at midday in "</span>
+      &amp; <span class="fn">IF</span>(
+          <span class="fn">COUNTROWS</span>(noonStart) &gt; 2,
+          <span class="fn">COUNTROWS</span>(noon) &amp; <span class="s">" months"</span>,
+          <span class="fn">CONCATENATEX</span>(
+            noonStart,
+            <span class="fn">FORMAT</span>(<span class="fn">DATE</span>(2020, [n], 1), <span class="s">"mmm"</span>, <span class="s">"en-US"</span>)
+              &amp; <span class="fn">IF</span>([e] &gt; [n], <span class="s">"–"</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">DATE</span>(2020, [e], 1), <span class="s">"mmm"</span>, <span class="s">"en-US"</span>)),
+            <span class="s">" and "</span>,
+            [n],
+            ASC
+          )
+        )
+  )
+<span class="k">VAR</span> dark = <span class="fn">SELECTCOLUMNS</span>(<span class="fn">FILTER</span>(a, [k] = <span class="s">"night"</span>), <span class="s">"n"</span>, dim_date[month_no])
+<span class="k">VAR</span> darkStart =
+  <span class="fn">ADDCOLUMNS</span>(
+    <span class="fn">FILTER</span>(dark, <span class="k">NOT</span> (([n] - 1) <span class="k">IN</span> dark)),
+    <span class="s">"e"</span>,
+    <span class="k">VAR</span> b = [n]
+    <span class="k">RETURN</span>
+      <span class="fn">MINX</span>(<span class="fn">FILTER</span>(dark, [n] &gt;= b &amp;&amp; <span class="k">NOT</span> (([n] + 1) <span class="k">IN</span> dark)), [n])
+  )
+<span class="k">VAR</span> darkText =
+  <span class="fn">IF</span>(
+    <span class="fn">COUNTROWS</span>(dark) &gt; 0,
+    <span class="s">"at night in "</span>
+      &amp; <span class="fn">IF</span>(
+          <span class="fn">COUNTROWS</span>(darkStart) &gt; 2,
+          <span class="fn">COUNTROWS</span>(dark) &amp; <span class="s">" months"</span>,
+          <span class="fn">CONCATENATEX</span>(
+            darkStart,
+            <span class="fn">FORMAT</span>(<span class="fn">DATE</span>(2020, [n], 1), <span class="s">"mmm"</span>, <span class="s">"en-US"</span>)
+              &amp; <span class="fn">IF</span>([e] &gt; [n], <span class="s">"–"</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">DATE</span>(2020, [e], 1), <span class="s">"mmm"</span>, <span class="s">"en-US"</span>)),
+            <span class="s">" and "</span>,
+            [n],
+            ASC
+          )
+        )
+  )
+<span class="k">RETURN</span>
+  [Selected year] &amp; <span class="s">": cheapest "</span>
+    &amp; <span class="fn">IF</span>(
+        noonText &lt;&gt; <span class="s">""</span> || darkText &lt;&gt; <span class="s">""</span>,
+        noonText &amp; <span class="fn">IF</span>(noonText &lt;&gt; <span class="s">""</span> &amp;&amp; darkText &lt;&gt; <span class="s">""</span>, <span class="s">", "</span>) &amp; darkText,
+        <span class="s">"at midday and at night"</span>
+      )</code></pre></details>
           <details><summary><strong>Note weekend</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a =
   <span class="fn">CALCULATE</span>([Price], <span class="fn">REMOVEFILTERS</span>(dim_date[days]), dim_date[days] = <span class="s">"Monday to Friday"</span>)
 <span class="k">VAR</span> b =
@@ -244,15 +388,6 @@ Saving for 10 kWh = 10 * ([Expensive hours] - [Cheap hours])</code></pre></detai
 <span class="k">RETURN</span>
   <span class="s">"Saturday and Sunday are "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">ABS</span>(a - b), <span class="s">"€0.00"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">" per kWh "</span>
     &amp; <span class="fn">IF</span>(b &lt; a, <span class="s">"cheaper"</span>, <span class="s">"more expensive"</span>) &amp; <span class="s">" on average"</span></code></pre></details>
-          <details><summary><strong>Note saving</strong></summary><pre tabindex="0"><code><span class="k">VAR</span> a =
-  <span class="fn">ADDCOLUMNS</span>(<span class="fn">ALLSELECTED</span>(dim_date[month], dim_date[month_no]), <span class="s">"s"</span>, [Saving for 10 kWh])
-<span class="k">VAR</span> f = <span class="fn">FILTER</span>(a, <span class="k">NOT</span> <span class="fn">ISBLANK</span>([s]))
-<span class="k">VAR</span> hi = <span class="fn">TOPN</span>(1, f, [s], DESC, dim_date[month_no], ASC)
-<span class="k">VAR</span> lo = <span class="fn">TOPN</span>(1, f, [s], ASC, dim_date[month_no], ASC)
-<span class="k">RETURN</span>
-  <span class="s">"Most in "</span> &amp; <span class="fn">MAXX</span>(hi, dim_date[month]) &amp; <span class="s">": "</span>
-    &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(hi, [s]), <span class="s">"€0.00"</span>, <span class="s">"en-US"</span>) &amp; <span class="s">". Least in "</span> &amp; <span class="fn">MAXX</span>(lo, dim_date[month])
-    &amp; <span class="s">": "</span> &amp; <span class="fn">FORMAT</span>(<span class="fn">MAXX</span>(lo, [s]), <span class="s">"€0.00"</span>, <span class="s">"en-US"</span>)</code></pre></details>
           <details><summary><strong>Chart heat</strong></summary><pre tabindex="0"><code><span class="s">"Average market price per kWh by month and hour, "</span> &amp; [Selected year]</code></pre></details>
           </div>
         </div>
