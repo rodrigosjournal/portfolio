@@ -99,6 +99,16 @@
                     </div>
                 </a>
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/risk-card.png" alt="Share of companies with a problem in 12 months for each industry, highest in electrical equipment, from the Form 8-K Risk Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker"><span class="pf-tool">Power BI</span>Form 8-K Risk Monitor <span class="pf-open">Open the report ↗</span></p>
+                        <h3>Which US companies reported a problem in a <span style="white-space:nowrap">Form 8-K</span>?</h3>
+                        <p>Bankruptcy, debt default, delisting risk and more, from the official reports of over 4,000 companies on a US stock exchange. Updated every day.</p>
+                        <p class="pf-src" id="riskUntil" hidden></p>
+                        <p class="pf-src">Data: SEC company reports</p>
+                    </div>
+                </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
                     <div class="pf-shot"><img src="img/trains-card.png" alt="How often each train from Amsterdam to Utrecht between 7:00 and 9:00 was on time, from the Train Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
                         <p class="pf-kicker"><span class="pf-tool">Power BI</span>Train Monitor <span class="pf-open">Open the report ↗</span></p>
@@ -106,16 +116,6 @@
                         <p>Compare each departure, hour and day for direct trains between 24 big Dutch stations. Daily updates start in January 2027.</p>
                         <p class="pf-src" id="trainsUntil" hidden></p>
                         <p class="pf-src">Data: Rijden de Treinen</p>
-                    </div>
-                </a>
-                <a class="pf-card" href="#" target="_blank" rel="noopener">
-                    <div class="pf-shot"><img src="img/risk-card.png" alt="Share of companies with a problem in 12 months for each industry, highest in electrical equipment, from the Form 8-K Risk Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
-                    <div class="pf-info">
-                        <p class="pf-kicker"><span class="pf-tool">Power BI</span>Form 8-K Risk Monitor <span class="pf-open">Open the report ↗</span></p>
-                        <h3>Which US companies reported a problem?</h3>
-                        <p>Bankruptcy, debt default, delisting risk and more: the official reports of over 4,000 companies on a US stock exchange. Updated every day.</p>
-                        <p class="pf-src" id="riskUntil" hidden></p>
-                        <p class="pf-src">Data: SEC company reports</p>
                     </div>
                 </a>
                 <!-- ASML Monitor and Bank Monitor are hidden for now. Remove the word "hidden" to show them again -->
@@ -243,8 +243,8 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 /* Power BI and Excel portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
   "energy.html",  /* Energy Cost Monitor */
-  "trains.html",  /* Train Monitor */
   "risk.html",  /* Form 8-K Risk Monitor */
+  "trains.html",  /* Train Monitor */
   "asml.html",  /* ASML Monitor */
   "bank.html"   /* Bank Monitor */
 ];
