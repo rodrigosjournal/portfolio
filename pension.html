@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dutch Pension Move · Rodrigo Flores Ayala</title>
-    <meta name="description" content="A SQL query on public data of De Nederlandsche Bank: how much Dutch pension fund money is in the new pension system. Change the query and run it in your browser.">
+    <meta name="description" content="A DuckDB SQL query on public data of De Nederlandsche Bank: how much Dutch pension fund money is in the new pension system. Change the query and run it in your browser.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://rodrigofloresayala.com/pension.html">
     <meta property="og:title" content="Dutch Pension Move · Rodrigo Flores Ayala">
-    <meta property="og:description" content="A SQL query on public data of De Nederlandsche Bank: how much Dutch pension fund money is in the new pension system. Change the query and run it in your browser.">
+    <meta property="og:description" content="A DuckDB SQL query on public data of De Nederlandsche Bank: how much Dutch pension fund money is in the new pension system. Change the query and run it in your browser.">
     <meta property="og:image" content="https://rodrigofloresayala.com/img/pension-card.png">
     <meta name="twitter:card" content="summary_large_image">
     <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
@@ -51,11 +51,13 @@
         .out th { position: sticky; top: 0; background: var(--tile); color: var(--muted); font-weight: 500; font-size: 0.85rem; z-index: 1; } .out td { color: var(--ink); } .out .n { text-align: right; }
         .out tr:last-child td { border-bottom: 0; }
         .out td.bar { position: relative; min-width: 9rem; } .out td.bar i { position: absolute; left: 1.2rem; top: 25%; height: 50%; max-width: calc(100% - 5.6rem); background: var(--blue); } .out td.bar span { position: relative; }
-        .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+        .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
         .card { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.35rem; background: var(--tile); }
         .card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; letter-spacing: -0.01em; } .card p { margin: 0; font-size: 0.93rem; } .card p + p { margin-top: 0.6rem; }
         .steps { margin: 0.6rem 0 0; padding-left: 1.2rem; max-width: 90ch; font-size: 0.95rem; } .steps li + li { margin-top: 0.35rem; } .steps code, .card code { font-family: var(--mono); font-size: 0.88em; }
         .rep .note { margin: 1.5rem 0 0; font-size: 0.8rem; color: var(--muted); max-width: 100ch; }
+        .shotbox { margin-top: 1rem; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: #fff; max-width: 1000px; } .shotbox img { width: 100%; min-width: 660px; height: auto; }
+        .cols { width: 100%; max-width: 1000px; border-collapse: collapse; font-size: 0.93rem; margin: 1rem 0 0; } .cols th, .cols td { text-align: left; padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--line); } .cols th { color: var(--muted); font-weight: 500; } .cols th:last-child, .cols td:last-child { text-align: right; padding-right: 0; }
         @media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 700px) { .ed pre, .ed textarea { font-size: 16px; padding: 0.9rem; } .out th, .out td { padding: 0.5rem 0.9rem; } .qb { width: 100%; text-align: left; } .bar-run { padding: 0.75rem 0.9rem; } .out td.bar i { left: 0.9rem; } }
     </style>
@@ -95,9 +97,9 @@
 
 <main class="wrap rep">
   <a class="back" href="index.html#portfolio">← Back to portfolio</a>
-  <p class="eyebrow">SQL · data until Q3 2026</p>
+  <p class="eyebrow">SQL (DuckDB) · data until Q3 2026</p>
   <h1>How much Dutch pension fund money has moved to the new pension system?</h1>
-  <p class="intro">Dutch pension funds must move to the new pension system by 1 January 2028. This query measures how far they are, with public data of De Nederlandsche Bank (DNB). You can change the query and run it here.</p>
+  <p class="intro">Dutch pension funds must move to the new pension system by 1 January 2028. This query measures how far they are, with public data of De Nederlandsche Bank (DNB). The query is written in DuckDB SQL. You can change it and run it here.</p>
 
   <div class="answer"><b>36% of the money was in the new system at the end of Q3 2026.</b><span>That is €594 billion of €1,655 billion in investments. At the end of 2025 it was 1%.</span></div>
 
@@ -148,10 +150,18 @@ ORDER BY quarter;</textarea></div>
   </section>
 
   <div class="cards">
-    <div class="card"><h2>The two tables</h2><p><code>new_system</code>: funds in the new system, since Q1 2025.</p><p><code>old_system</code>: funds in the old system, since Q1 2015.</p><p>Both have the columns <code>fund</code>, <code>measure</code>, <code>quarter</code> and <code>value</code>. Together they have 62,719 rows. Amounts are in thousands of euros.</p></div>
     <div class="card"><h2>How the answer is checked</h2><p>A separate calculation in Python gives the same results for the three example queries.</p><p>DNB <a href="https://www.dnb.nl/en/general-news/news-2026/news-update-pension-transition-and-pension-fund-funding-ratios-2026q3/">reported</a> €566 billion of €1,630 billion for the same date, which is 35%. That news item uses another DNB table and leaves out ring-fenced funds.</p></div>
     <div class="card"><h2>Good to know</h2><p>44 names are in the new system. DNB lists some ring-fenced parts of a general pension fund (“Kring”) as separate names.</p><p>Two names are in both tables: Media PNO and Kring flexible regeling. Each amount counts in the system where DNB reports it.</p></div>
   </div>
+
+  <section class="model" aria-labelledby="tab">
+    <h2 id="tab">The two tables</h2>
+    <p class="lead">When a fund moves, DNB stops reporting it in <code>old_system</code> and starts reporting it in <code>new_system</code>. The example shows Zorg en Welzijn, which moved on 1 January 2026.</p>
+    <div class="shotbox" tabindex="0" aria-label="Rows of the two tables"><img src="img/pension-tables.png" width="1500" height="923" loading="lazy" alt="DuckDB output for the fund Zorg en Welzijn. In old_system the investments for the pension funds risk are 252,011,813 in 2025Q4. In new_system the investments for the members risk are 253,353,184 in 2026Q1."></div>
+    <p class="key">Output of the DuckDB program. Amounts are in thousands of euros, so 257788037 is €258 billion.</p>
+    <table class="cols"><thead><tr><th scope="col">Table</th><th scope="col">What is in it</th><th scope="col">Rows</th></tr></thead><tbody><tr><td><code>old_system</code></td><td>Funds in the old system, since Q1 2015</td><td>62,026</td></tr><tr><td><code>new_system</code></td><td>Funds in the new system, since Q1 2025</td><td>693</td></tr></tbody></table>
+    <p class="txt">Each row is one measure of one fund in one quarter.</p>
+  </section>
 
   <section class="model" aria-labelledby="how">
     <h2 id="how">How the first query works</h2>
@@ -163,7 +173,7 @@ ORDER BY quarter;</textarea></div>
     </ol>
   </section>
 
-  <p class="note">Source: De Nederlandsche Bank, <a href="https://www.dnb.nl/en/statistics/data-search/#/details/individual-pension-fund-data-quarter/dataset/54946461-ebfb-42b1-9479-fa56b72d6b1a">Individual pension fund data (Quarter)</a>, table 8.18, published 10 December 2026, CC BY 4.0. The values are not changed. DNB plans the next update for 11 March 2027. The queries run in your browser with DuckDB. Your changes are not saved or sent anywhere.</p>
+  <p class="note">Source: De Nederlandsche Bank, <a href="https://www.dnb.nl/en/statistics/data-search/#/details/individual-pension-fund-data-quarter/dataset/54946461-ebfb-42b1-9479-fa56b72d6b1a">Individual pension fund data (Quarter)</a>, table 8.18, published 10 December 2026, CC BY 4.0. The values are not changed. DNB plans the next update for 11 March 2027. The queries run in your browser with <a href="https://duckdb.org">DuckDB</a>, a free open-source SQL database. Your changes are not saved or sent anywhere.</p>
 </main>
 
 <footer>
