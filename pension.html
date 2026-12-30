@@ -94,14 +94,14 @@
 
 <main class="wrap rep">
   <a class="back" href="index.html#portfolio">← Back to portfolio</a>
-  <p class="eyebrow">SQL (DuckDB) · data until Q3 2026</p>
+  <p class="eyebrow">SQL (DuckDB) · data until <span id="until">Q3 2026</span></p>
   <h1>Which Dutch pension funds have a smaller buffer than required?</h1>
   <p class="intro">In the old pension system, a fund below its required funding ratio must normally send a <a href="https://www.dnb.nl/en/general-news/news-2020/dutch-pension-funds-expect-to-rely-on-surplus-returns-for-recovery">recovery plan</a> to De Nederlandsche Bank (DNB). This DuckDB SQL query scans the public data of DNB and finds these funds. You can change the query and run it here.</p>
 
-  <div class="qs" role="group" aria-label="Example questions"><button type="button" class="qb" data-q="below" aria-pressed="true">Which funds are below their required ratio?</button><button type="button" class="qb" data-q="wrong" aria-pressed="false">Which values look wrong?</button><button type="button" class="qb" data-q="share" aria-pressed="false">How much money is in the new system?</button></div>
+  <div class="qs" role="group" aria-label="Example questions"><button type="button" class="qb" data-q="below" aria-pressed="true">Which funds are below their required ratio?</button><button type="button" class="qb" data-q="close" aria-pressed="false">Which funds are closest to the limit?</button><button type="button" class="qb" data-q="wrong" aria-pressed="false">Which values look wrong?</button></div>
   <section class="sql" aria-label="SQL query and result">
     <div class="left">
-      <div class="ed"><pre aria-hidden="true"><code id="hl">-- Scan all funds in the old system: who is below the required ratio?
+      <div class="ed"><pre aria-hidden="true"><code id="hl">-- Scan all funds: who is below the required ratio in the last quarter?
 WITH ratios AS (
   SELECT
     fund,
@@ -109,8 +109,8 @@ WITH ratios AS (
       AS policy_ratio,
     MAX(value) FILTER (WHERE measure LIKE &#x27;Required funding ratio%&#x27;)
       AS required_ratio
-  FROM old_system
-  WHERE quarter = &#x27;2026Q3&#x27;
+  FROM pension_funds
+  WHERE quarter = (SELECT MAX(quarter) FROM pension_funds)
   GROUP BY fund
 )
 SELECT
@@ -121,7 +121,7 @@ SELECT
        ELSE &#x27;Below required&#x27; END AS result
 FROM ratios
 WHERE policy_ratio &lt; required_ratio
-ORDER BY result, fund;</code></pre><textarea id="q" aria-label="SQL query" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">-- Scan all funds in the old system: who is below the required ratio?
+ORDER BY result, fund;</code></pre><textarea id="q" aria-label="SQL query" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">-- Scan all funds: who is below the required ratio in the last quarter?
 WITH ratios AS (
   SELECT
     fund,
@@ -129,8 +129,8 @@ WITH ratios AS (
       AS policy_ratio,
     MAX(value) FILTER (WHERE measure LIKE &#x27;Required funding ratio%&#x27;)
       AS required_ratio
-  FROM old_system
-  WHERE quarter = &#x27;2026Q3&#x27;
+  FROM pension_funds
+  WHERE quarter = (SELECT MAX(quarter) FROM pension_funds)
   GROUP BY fund
 )
 SELECT
@@ -150,10 +150,12 @@ ORDER BY result, fund;</textarea></div>
 
   <div class="two">
   <section class="model" aria-labelledby="tab">
-    <h2 id="tab">The two tables</h2>
-    <div class="shotbox" tabindex="0" aria-label="Rows of the two tables"><img src="img/pension-tables.png" width="1700" height="1270" loading="lazy" alt="DuckDB output. In old_system, ABP has a policy funding ratio of 125.2 and a required funding ratio of 126.8 in 2026Q3. In new_system, Zorg en Welzijn has investments of 257,788,037 in 2026Q3."></div>
-    <p class="key">Output of the DuckDB program. Ratios are in percentages. Investments are in thousands of euros.</p>
-    <table class="cols"><thead><tr><th scope="col">Table</th><th scope="col">What is in it</th><th scope="col">Rows</th></tr></thead><tbody><tr><td><code>old_system</code></td><td>Funds in the old system, since Q1 2015</td><td>62,026</td></tr><tr><td><code>new_system</code></td><td>Funds in the new system, since Q1 2025</td><td>693</td></tr></tbody></table>
+    <h2 id="tab">The table</h2>
+    <div class="shotbox" tabindex="0" aria-label="Rows of the table"><img src="img/pension-tables.png" width="1700" height="1000" loading="lazy" alt="DuckDB output: the columns fund, measure, quarter and value, with 8 rows of ABP for 2026Q3. The policy funding ratio is 125.2 and the required funding ratio is 126.8."></div>
+    <p class="key">Output of the DuckDB program. Amounts are in thousands of euros.</p>
+    <p class="txt"><code>pension_funds</code> has the funds in the old system since Q1 2015, more than 62,000 rows. Each row is one measure of one fund in one quarter.</p>
+    <h3>Where the data comes from</h3>
+    <p class="txt">Every day, GitHub asks the DNB Statistics API if there is a new quarter. The new data goes online only if it passes the checks: all rows are there, no row is there twice and the measures have the same names. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data/blob/main/scripts/fetch_pension.py">See the code</a>.</p>
   </section>
   <section class="model" aria-labelledby="how">
     <h2 id="how">How the first query works</h2>
@@ -166,12 +168,12 @@ ORDER BY result, fund;</textarea></div>
     <h3>How the answers are checked</h3>
     <p class="txt">A separate calculation in Python gives the same results for the three example queries.</p>
     <h3>Good to know</h3>
-    <p class="txt">The policy funding ratio is the average funding ratio of the last 12 months. Funds in the new system are not in this check, because they have no required funding ratio in DNB's data. 119 funds in the old system have both ratios for Q3 2026.</p>
+    <p class="txt">The policy funding ratio is the average funding ratio of the last 12 months. Funds that moved to the new pension system are not in this table. In Q3 2026, 119 funds had both ratios.</p>
     <p class="txt">The 300% limit is my own choice to find mistakes. The required ratio of HaskoningDHV was 119.8% in Q2 2026. The highest policy funding ratio in the data is 282.8%.</p>
   </section>
   </div>
 
-  <p class="note">Source: De Nederlandsche Bank, <a href="https://www.dnb.nl/en/statistics/data-search/#/details/individual-pension-fund-data-quarter/dataset/54946461-ebfb-42b1-9479-fa56b72d6b1a">Individual pension fund data (Quarter)</a>, table 8.18, published 10 December 2026, CC BY 4.0. The values are not changed. DNB plans the next update for 11 March 2027. The queries run in your browser with <a href="https://duckdb.org">DuckDB</a>, a free open-source SQL database. Your changes are not saved or sent anywhere.</p>
+  <p class="note">Source: De Nederlandsche Bank, <a href="https://www.dnb.nl/en/statistics/data-search/#/details/individual-pension-fund-data-quarter/dataset/54946461-ebfb-42b1-9479-fa56b72d6b1a">Individual pension fund data (Quarter)</a>, table 8.18, CC BY 4.0. The values are not changed. The queries run in your browser with <a href="https://duckdb.org">DuckDB</a>, a free open-source SQL database. Your changes are not saved or sent anywhere.</p>
 </main>
 
 <footer>
@@ -211,10 +213,11 @@ window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
 </script>
 <script type="module">
-const QUERIES = {"below": "-- Scan all funds in the old system: who is below the required ratio?\nWITH ratios AS (\n  SELECT\n    fund,\n    MAX(value) FILTER (WHERE measure LIKE 'Policy funding ratio%')\n      AS policy_ratio,\n    MAX(value) FILTER (WHERE measure LIKE 'Required funding ratio%')\n      AS required_ratio\n  FROM old_system\n  WHERE quarter = '2026Q3'\n  GROUP BY fund\n)\nSELECT\n  fund,\n  policy_ratio,\n  required_ratio,\n  CASE WHEN required_ratio > 300 THEN 'Value looks wrong'\n       ELSE 'Below required' END AS result\nFROM ratios\nWHERE policy_ratio < required_ratio\nORDER BY result, fund;", "wrong": "-- Scan both tables for percentages that are too high to be true\nWITH all_rows AS (\n  SELECT * FROM old_system\n  UNION ALL\n  SELECT * FROM new_system\n)\nSELECT fund, quarter, value, measure\nFROM all_rows\nWHERE value > 300\n  AND (measure LIKE '%in percentages%'\n       OR measure LIKE 'Percentage%')\nORDER BY quarter DESC, fund;", "share": "-- Investments in the new system, as a share of all investments\nWITH investments AS (\n  SELECT 'new' AS system, * FROM new_system\n  WHERE measure LIKE 'Investments for%'\n  UNION ALL\n  SELECT 'old' AS system, * FROM old_system\n  WHERE measure LIKE 'Investments for%'\n)\nSELECT\n  quarter,\n  ROUND(100 * SUM(value) FILTER (WHERE system = 'new')\n    / SUM(value), 1) AS share_new_pct,\n  ROUND(SUM(value) FILTER (WHERE system = 'new')\n    / 1e6, 1) AS new_billion_eur,\n  ROUND(SUM(value) / 1e6, 1) AS total_billion_eur\nFROM investments\nWHERE quarter >= '2025Q1'\nGROUP BY quarter\nORDER BY quarter;"};
+const QUERIES = {"below": "-- Scan all funds: who is below the required ratio in the last quarter?\nWITH ratios AS (\n  SELECT\n    fund,\n    MAX(value) FILTER (WHERE measure LIKE 'Policy funding ratio%')\n      AS policy_ratio,\n    MAX(value) FILTER (WHERE measure LIKE 'Required funding ratio%')\n      AS required_ratio\n  FROM pension_funds\n  WHERE quarter = (SELECT MAX(quarter) FROM pension_funds)\n  GROUP BY fund\n)\nSELECT\n  fund,\n  policy_ratio,\n  required_ratio,\n  CASE WHEN required_ratio > 300 THEN 'Value looks wrong'\n       ELSE 'Below required' END AS result\nFROM ratios\nWHERE policy_ratio < required_ratio\nORDER BY result, fund;", "close": "-- The 10 smallest buffers above or below the required ratio,\n-- and the change since the quarter before\nWITH ratios AS (\n  SELECT\n    fund,\n    quarter,\n    MAX(value) FILTER (WHERE measure LIKE 'Policy funding ratio%')\n      AS policy_ratio,\n    MAX(value) FILTER (WHERE measure LIKE 'Required funding ratio%')\n      AS required_ratio\n  FROM pension_funds\n  GROUP BY fund, quarter\n),\nbuffers AS (\n  SELECT\n    fund,\n    quarter,\n    ROUND(policy_ratio - required_ratio, 1) AS buffer,\n    ROUND(policy_ratio - required_ratio - LAG(policy_ratio - required_ratio)\n      OVER (PARTITION BY fund ORDER BY quarter), 1) AS change\n  FROM ratios\n  WHERE required_ratio <= 300\n)\nSELECT fund, buffer, change\nFROM buffers\nWHERE quarter = (SELECT MAX(quarter) FROM pension_funds)\n  AND buffer IS NOT NULL\nORDER BY buffer, fund\nLIMIT 10;", "wrong": "-- Scan all rows for percentages that are too high to be true\nSELECT fund, quarter, value, measure\nFROM pension_funds\nWHERE value > 300\n  AND (measure LIKE '%in percentages%'\n       OR measure LIKE 'Percentage%')\nORDER BY quarter DESC, fund;"};
+const DATA = "https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/pension/";
 const V = "1.33.1-dev57.0", CDN = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@" + V + "/dist/";
 const $ = id => document.getElementById(id), q = $("q"), hl = $("hl"), run = $("run"), state = $("state"), err = $("err"), out = $("out");
-const firstTable = out.innerHTML; let chosen = "below", db = null, conn = null, worker = null, job = 0;
+let firstTable = out.innerHTML; let touched = false, chosen = "below", db = null, conn = null, worker = null, job = 0;
 
 /* Colours for the query */
 const WORD = /(--[^\n]*)|('(?:[^']|'')*')|\b(WITH|AS|SELECT|FROM|WHERE|LIKE|UNION|ALL|DISTINCT|FILTER|GROUP|ORDER|BY|DESC|ASC|LIMIT|OVER|PARTITION|AND|OR|NOT|IN|IS|NULL|ON|JOIN|LEFT|RIGHT|FULL|INNER|USING|HAVING|QUALIFY|CASE|WHEN|THEN|ELSE|END|BETWEEN|COUNT|SUM|ROUND|MIN|MAX|AVG|MEDIAN|RANK|ROW_NUMBER|LAG|LEAD)\b/gi;
@@ -239,11 +242,9 @@ async function start() {
   await db.instantiate(b.mainModule); URL.revokeObjectURL(url);
   await db.open({ query: { castBigIntToDouble: true, castDecimalToDouble: true } });
   const c = await db.connect();
-  for (const s of ["old", "new"]) {
-    const r = await fetch("data/pension-" + s + ".csv"); if (!r.ok) throw new Error("The data could not be loaded.");
-    await db.registerFileText(s + ".csv", await r.text());
-    await c.query(`CREATE TABLE ${s}_system AS SELECT * FROM read_csv('${s}.csv', header = true, columns = {'fund': 'VARCHAR', 'measure': 'VARCHAR', 'quarter': 'VARCHAR', 'value': 'DOUBLE'})`);
-  }
+  const r = await fetch(DATA + "pension_funds.csv"); if (!r.ok) throw new Error("The data could not be loaded.");
+  await db.registerFileText("pension_funds.csv", await r.text());
+  await c.query("CREATE TABLE pension_funds AS SELECT * FROM read_csv('pension_funds.csv', header = true, columns = {'fund': 'VARCHAR', 'measure': 'VARCHAR', 'quarter': 'VARCHAR', 'value': 'DOUBLE'})");
   conn = c;
 }
 function stop() { if (worker) worker.terminate(); worker = db = conn = null; }
@@ -265,6 +266,7 @@ function show(t) {
   table.append(head, body); out.replaceChildren(table); out.scrollTop = 0; return t.numRows;
 }
 async function go() {
+  touched = true;
   if (run.disabled) return; const me = ++job; run.disabled = true; err.hidden = true;
   try {
     if (!conn) { state.textContent = "Loading the database…"; await start(); if (me !== job) return; }
@@ -283,6 +285,17 @@ document.querySelectorAll(".qb").forEach(b => b.addEventListener("click", () => 
 /* Reset also stops a query that takes too long and loads the original tables again */
 $("reset").addEventListener("click", () => { job++; stop(); run.disabled = false; err.hidden = true; choose("below"); out.innerHTML = firstTable; state.textContent = "Back to the first query and result."; });
 choose("below");
+
+/* The table that shows before the first run: the newest answer, made by the daily job. If it cannot be read, the table in the page stays */
+Promise.all(["updated.csv", "below_required.csv"].map(f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))).then(([u, b]) => {
+  const until = u.trim().split(/\r?\n/)[1].split(",")[1], split = l => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map(m => m[1].replace(/^"|"$/g, "").replace(/""/g, '"')).slice(0, 4);
+  $("until").textContent = until.slice(4) + " " + until.slice(0, 4);
+  const rows = b.trim().split(/\r?\n/).slice(1).map(split), num = v => Number(v).toLocaleString("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const body = document.createElement("tbody");
+  rows.forEach(r => { const tr = document.createElement("tr"); r.forEach((v, i) => { const td = document.createElement("td"), n = i === 1 || i === 2; td.textContent = n ? num(v) : v; if (n) td.className = "n"; tr.append(td); }); body.append(tr); });
+  const t = document.createElement("div"); t.innerHTML = firstTable; t.querySelector("tbody").replaceWith(body); firstTable = t.innerHTML;
+  if (!touched) out.innerHTML = firstTable;
+}).catch(() => {});
 </script>
 </body>
 </html>
