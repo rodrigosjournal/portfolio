@@ -127,7 +127,7 @@
                         <p class="pf-kicker"><span class="pf-tool">SQL</span>Pension Fund Check <span class="pf-open">Run the query ↗</span></p>
                         <h3>Which Dutch pension funds have a smaller buffer than required?</h3>
                         <p>Read the DuckDB query, change it and run it in your browser. DNB publishes new data every quarter.</p>
-                        <p class="pf-src">Data until: <strong>Q3 2026</strong></p>
+                        <p class="pf-src">Data until: <strong id="pensionUntil">Q3 2026</strong></p>
                         <p class="pf-src">Data: De Nederlandsche Bank</p>
                     </div>
                 </a>
@@ -312,6 +312,11 @@ fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/
     const b = document.createElement("strong"); b.textContent = new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(",", "");
     $("riskUntil").append("Last report: ", b); $("riskUntil").hidden = false;
   }).catch(() => {});
+
+/* Pension Fund Check card: the last quarter in the data */
+fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/pension/updated.csv")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => { const q = t.trim().split(/\r?\n/)[1].split(",")[1]; $("pensionUntil").textContent = q.slice(4) + " " + q.slice(0, 4); }).catch(() => {});
 
 /* Photo carousels */
 document.querySelectorAll(".carousel").forEach(car => {
