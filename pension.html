@@ -50,7 +50,6 @@
         .out th, .out td { text-align: left; padding: 0.5rem 1.2rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
         .out th { position: sticky; top: 0; background: var(--tile); color: var(--muted); font-weight: 500; font-size: 0.85rem; z-index: 1; } .out td { color: var(--ink); } .out .n { text-align: right; }
         .out tr:last-child td { border-bottom: 0; }
-        .out td.bar { position: relative; min-width: 9rem; } .out td.bar i { position: absolute; left: 1.2rem; top: 25%; height: 50%; max-width: calc(100% - 5.6rem); background: var(--blue); } .out td.bar span { position: relative; }
         .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
         .card { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.35rem; background: var(--tile); }
         .card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; letter-spacing: -0.01em; } .card p { margin: 0; font-size: 0.93rem; } .card p + p { margin-top: 0.6rem; }
@@ -59,7 +58,7 @@
         .shotbox { margin-top: 1rem; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; background: #fff; max-width: 1000px; } .shotbox img { width: 100%; min-width: 660px; height: auto; }
         .cols { width: 100%; max-width: 1000px; border-collapse: collapse; font-size: 0.93rem; margin: 1rem 0 0; } .cols th, .cols td { text-align: left; padding: 0.5rem 0.8rem 0.5rem 0; border-bottom: 1px solid var(--line); } .cols th { color: var(--muted); font-weight: 500; } .cols th:last-child, .cols td:last-child { text-align: right; padding-right: 0; }
         @media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
-        @media (max-width: 700px) { .ed pre, .ed textarea { font-size: 16px; padding: 0.9rem; } .out th, .out td { padding: 0.5rem 0.9rem; } .qb { width: 100%; text-align: left; } .bar-run { padding: 0.75rem 0.9rem; } .out td.bar i { left: 0.9rem; } }
+        @media (max-width: 700px) { .ed pre, .ed textarea { font-size: 16px; padding: 0.9rem; } .out th, .out td { padding: 0.5rem 0.9rem; } .qb { width: 100%; text-align: left; } .bar-run { padding: 0.75rem 0.9rem; } }
     </style>
 <!-- Vercel Web Analytics: counts visits, no cookies -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
@@ -146,7 +145,7 @@ GROUP BY quarter
 ORDER BY quarter;</textarea></div>
     <div class="bar-run"><button class="btn" id="run" type="button">Run</button><button class="btn ghost" id="reset" type="button">Reset</button><span class="state" id="state" role="status">The first run downloads the database, about 8 MB.</span></div>
     <pre class="err" id="err" role="alert" hidden></pre>
-    <div class="out" id="out" tabindex="0" aria-label="Result"><table><thead><tr><th scope="col">quarter</th><th scope="col" class=n>share_new_pct</th><th scope="col" class=n>new_system_billion_eur</th><th scope="col" class=n>total_billion_eur</th><th scope="col" class=n>funds_in_new_system</th></tr></thead><tbody><tr><td>2025Q1</td><td class="n bar"><i style="width:0.8%"></i><span>0.8</span></td><td class=n>13.1</td><td class=n>1,600.4</td><td class=n>4</td></tr><tr><td>2025Q2</td><td class="n bar"><i style="width:0.9%"></i><span>0.9</span></td><td class=n>15.1</td><td class=n>1,611.2</td><td class=n>5</td></tr><tr><td>2025Q3</td><td class="n bar"><i style="width:1.1%"></i><span>1.1</span></td><td class=n>18.0</td><td class=n>1,637.9</td><td class=n>6</td></tr><tr><td>2025Q4</td><td class="n bar"><i style="width:1.4%"></i><span>1.4</span></td><td class=n>22.1</td><td class=n>1,631.0</td><td class=n>8</td></tr><tr><td>2026Q1</td><td class="n bar"><i style="width:33.9%"></i><span>33.9</span></td><td class=n>554.5</td><td class=n>1,633.3</td><td class=n>32</td></tr><tr><td>2026Q2</td><td class="n bar"><i style="width:34.9%"></i><span>34.9</span></td><td class=n>604.5</td><td class=n>1,732.7</td><td class=n>36</td></tr><tr><td>2026Q3</td><td class="n bar"><i style="width:35.9%"></i><span>35.9</span></td><td class=n>594.4</td><td class=n>1,655.4</td><td class=n>44</td></tr></tbody></table></div>
+    <div class="out" id="out" tabindex="0" aria-label="Result"><table><thead><tr><th scope="col">quarter</th><th scope="col" class=n>share_new_pct</th><th scope="col" class=n>new_system_billion_eur</th><th scope="col" class=n>total_billion_eur</th><th scope="col" class=n>funds_in_new_system</th></tr></thead><tbody><tr><td>2025Q1</td><td class=n>0.8</td><td class=n>13.1</td><td class=n>1,600.4</td><td class=n>4</td></tr><tr><td>2025Q2</td><td class=n>0.9</td><td class=n>15.1</td><td class=n>1,611.2</td><td class=n>5</td></tr><tr><td>2025Q3</td><td class=n>1.1</td><td class=n>18.0</td><td class=n>1,637.9</td><td class=n>6</td></tr><tr><td>2025Q4</td><td class=n>1.4</td><td class=n>22.1</td><td class=n>1,631.0</td><td class=n>8</td></tr><tr><td>2026Q1</td><td class=n>33.9</td><td class=n>554.5</td><td class=n>1,633.3</td><td class=n>32</td></tr><tr><td>2026Q2</td><td class=n>34.9</td><td class=n>604.5</td><td class=n>1,732.7</td><td class=n>36</td></tr><tr><td>2026Q3</td><td class=n>35.9</td><td class=n>594.4</td><td class=n>1,655.4</td><td class=n>44</td></tr></tbody></table></div>
   </section>
 
   <div class="cards">
@@ -261,7 +260,6 @@ function show(t) {
     const tr = el("tr");
     names.forEach((n, i) => {
       const v = cols[i][r];
-      if (n === "share_new_pct" && num[i] && v >= 0 && v <= 100) { const td = el("td", null, "n bar"), b = el("i"); b.style.width = v + "%"; td.append(b, el("span", Number(v).toFixed(dec[i]))); tr.append(td); return; }
       tr.append(el("td", v == null ? "–" : num[i] ? Number(v).toLocaleString("en-GB", { minimumFractionDigits: dec[i], maximumFractionDigits: dec[i] }) : String(v), num[i] ? "n" : ""));
     }); body.append(tr);
   });
