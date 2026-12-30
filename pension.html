@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutch Pension Move · Rodrigo Flores Ayala</title>
+    <meta name="description" content="A SQL query on public data of De Nederlandsche Bank: how much Dutch pension fund money is in the new pension system. Change the query and run it in your browser.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://rodrigofloresayala.com/pension.html">
+    <meta property="og:title" content="Dutch Pension Move · Rodrigo Flores Ayala">
+    <meta property="og:description" content="A SQL query on public data of De Nederlandsche Bank: how much Dutch pension fund money is in the new pension system. Change the query and run it in your browser.">
+    <meta property="og:image" content="https://rodrigofloresayala.com/img/pension-card.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}</script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="css/site.css">
+    <style>
+        :root { --wrap: 1200px; --mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+        .rep { padding-top: 1.25rem; padding-bottom: 4rem; }
+        .rep .back { color: var(--blue); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+        .rep .back:hover { text-decoration: underline; }
+        .rep .eyebrow { margin: 1rem 0 0.3rem; }
+        .rep h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -0.035em; }
+        .rep .intro { margin: 0.7rem 0 0; color: var(--muted); font-size: 1.05rem; max-width: 85ch; }
+        .answer { margin: 1.5rem 0; padding: 1.1rem 1.35rem; border-left: 4px solid var(--blue); background: var(--tint); }
+        .answer b { display: block; color: var(--ink); font-weight: 500; font-size: clamp(1.15rem, 2vw, 1.4rem); letter-spacing: -0.02em; line-height: 1.35; }
+        .answer span { display: block; margin-top: 0.35rem; font-size: 0.93rem; }
+        .qs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; }
+        .qb { font: inherit; font-size: 0.9rem; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); color: var(--ink); cursor: pointer; }
+        .qb:hover { border-color: var(--blue); } .qb[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); background: var(--tint); }
+        .sql { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
+        .ed { position: relative; }
+        .ed pre, .ed textarea { margin: 0; padding: 1rem 1.2rem; border: 0; font-family: var(--mono); font-size: 14px; line-height: 1.55; white-space: pre; tab-size: 2; letter-spacing: 0; }
+        .ed pre { color: var(--ink); overflow: hidden; pointer-events: none; min-height: 12rem; }
+        .ed pre code { font: inherit; }
+        .ed textarea { position: absolute; inset: 0; width: 100%; height: 100%; resize: none; background: transparent; color: transparent; caret-color: var(--ink); overflow: auto; }
+        .ed textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; border-radius: 12px 12px 0 0; }
+        .ed .k { color: var(--blue); } .ed .s { color: var(--green); } .ed .c { color: var(--muted); }
+        .bar-run { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; padding: 0.75rem 1.2rem; border-top: 1px solid var(--line); background: var(--tile); }
+        .bar-run .btn { font: inherit; font-weight: 500; font-size: 0.93rem; padding: 0.5rem 1.2rem; cursor: pointer; } .bar-run .btn[disabled] { opacity: 0.6; cursor: default; }
+        .state { font-size: 0.88rem; color: var(--muted); }
+        .err { margin: 0; padding: 0.9rem 1.2rem; border-top: 1px solid var(--line); background: var(--tile); color: #c02626; font-family: var(--mono); font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        html[data-theme="dark"] .err { color: #ff8a8a; }
+        .out { border-top: 1px solid var(--line); background: var(--tile); overflow: auto; max-height: 32rem; }
+        .out table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+        .out th, .out td { text-align: left; padding: 0.5rem 1.2rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+        .out th { position: sticky; top: 0; background: var(--tile); color: var(--muted); font-weight: 500; font-size: 0.85rem; z-index: 1; } .out td { color: var(--ink); } .out .n { text-align: right; }
+        .out tr:last-child td { border-bottom: 0; }
+        .out td.bar { position: relative; min-width: 9rem; } .out td.bar i { position: absolute; left: 1.2rem; top: 25%; height: 50%; max-width: calc(100% - 5.6rem); background: var(--blue); } .out td.bar span { position: relative; }
+        .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+        .card { border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.35rem; background: var(--tile); }
+        .card h2 { font-size: 1.05rem; margin-bottom: 0.4rem; letter-spacing: -0.01em; } .card p { margin: 0; font-size: 0.93rem; } .card p + p { margin-top: 0.6rem; }
+        .steps { margin: 0.6rem 0 0; padding-left: 1.2rem; max-width: 90ch; font-size: 0.95rem; } .steps li + li { margin-top: 0.35rem; } .steps code, .card code { font-family: var(--mono); font-size: 0.88em; }
+        .rep .note { margin: 1.5rem 0 0; font-size: 0.8rem; color: var(--muted); max-width: 100ch; }
+        @media (max-width: 900px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 700px) { .ed pre, .ed textarea { font-size: 16px; padding: 0.9rem; } .out th, .out td { padding: 0.5rem 0.9rem; } .qb { width: 100%; text-align: left; } .bar-run { padding: 0.75rem 0.9rem; } .out td.bar i { left: 0.9rem; } }
+    </style>
+<!-- Vercel Web Analytics: counts visits, no cookies -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+
+<header class="nav" id="nav">
+    <div class="wrap">
+        <a class="brand" href="index.html">Rodrigo Flores Ayala</a>
+        <nav class="nav-links" aria-label="Sections">
+            <a class="nav-link" href="index.html#portfolio">Portfolio</a>
+            <a class="nav-link" href="index.html#story">My story</a>
+            <a href="mailto:contact@rodrigofloresayala.com">Contact</a>
+            <a class="nav-li" href="https://www.linkedin.com/in/rodrigofloresayala" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.08c0-1.21-.02-2.77-1.69-2.77-1.69 0-1.95 1.32-1.95 2.68V21h-4z"/></svg>
+                <span>LinkedIn</span>
+            </a>
+            <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode">
+                <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            </button>
+            <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menuPanel">
+                <svg class="i-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <svg class="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </nav>
+    </div>
+    <nav class="menu-panel" id="menuPanel" aria-label="Menu" hidden>
+        <a href="index.html#portfolio">Portfolio</a>
+        <a href="index.html#story">My story</a>
+        <a href="mailto:contact@rodrigofloresayala.com">Contact</a>
+    </nav>
+</header>
+
+<main class="wrap rep">
+  <a class="back" href="index.html#portfolio">← Back to portfolio</a>
+  <p class="eyebrow">SQL · data until Q3 2026</p>
+  <h1>How much Dutch pension fund money has moved to the new pension system?</h1>
+  <p class="intro">Dutch pension funds must move to the new pension system by 1 January 2028. This query measures how far they are, with public data of De Nederlandsche Bank (DNB). You can change the query and run it here.</p>
+
+  <div class="answer"><b>36% of the money was in the new system at the end of Q3 2026.</b><span>That is €594 billion of €1,655 billion in investments. At the end of 2025 it was 1%.</span></div>
+
+  <div class="qs" role="group" aria-label="Example questions"><button type="button" class="qb" data-q="share" aria-pressed="true">How much money has moved?</button><button type="button" class="qb" data-q="moved" aria-pressed="false">Which funds moved, and when?</button><button type="button" class="qb" data-q="left" aria-pressed="false">Which big funds are still in the old system?</button></div>
+  <section class="sql" aria-label="SQL query and result">
+    <div class="ed"><pre aria-hidden="true"><code id="hl">-- How much pension fund money is in the new system?
+WITH investments AS (
+  SELECT &#x27;new&#x27; AS system, fund, quarter, value
+  FROM new_system
+  WHERE measure LIKE &#x27;Investments for%&#x27;
+  UNION ALL
+  SELECT &#x27;old&#x27; AS system, fund, quarter, value
+  FROM old_system
+  WHERE measure LIKE &#x27;Investments for%&#x27;
+)
+SELECT
+  quarter,
+  ROUND(100 * SUM(value) FILTER (WHERE system = &#x27;new&#x27;) / SUM(value), 1) AS share_new_pct,
+  ROUND(SUM(value) FILTER (WHERE system = &#x27;new&#x27;) / 1e6, 1) AS new_system_billion_eur,
+  ROUND(SUM(value) / 1e6, 1) AS total_billion_eur,
+  COUNT(DISTINCT fund) FILTER (WHERE system = &#x27;new&#x27;) AS funds_in_new_system
+FROM investments
+WHERE quarter &gt;= &#x27;2025Q1&#x27;
+GROUP BY quarter
+ORDER BY quarter;</code></pre><textarea id="q" aria-label="SQL query" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off">-- How much pension fund money is in the new system?
+WITH investments AS (
+  SELECT &#x27;new&#x27; AS system, fund, quarter, value
+  FROM new_system
+  WHERE measure LIKE &#x27;Investments for%&#x27;
+  UNION ALL
+  SELECT &#x27;old&#x27; AS system, fund, quarter, value
+  FROM old_system
+  WHERE measure LIKE &#x27;Investments for%&#x27;
+)
+SELECT
+  quarter,
+  ROUND(100 * SUM(value) FILTER (WHERE system = &#x27;new&#x27;) / SUM(value), 1) AS share_new_pct,
+  ROUND(SUM(value) FILTER (WHERE system = &#x27;new&#x27;) / 1e6, 1) AS new_system_billion_eur,
+  ROUND(SUM(value) / 1e6, 1) AS total_billion_eur,
+  COUNT(DISTINCT fund) FILTER (WHERE system = &#x27;new&#x27;) AS funds_in_new_system
+FROM investments
+WHERE quarter &gt;= &#x27;2025Q1&#x27;
+GROUP BY quarter
+ORDER BY quarter;</textarea></div>
+    <div class="bar-run"><button class="btn" id="run" type="button">Run</button><button class="btn ghost" id="reset" type="button">Reset</button><span class="state" id="state" role="status">The first run downloads the database, about 8 MB.</span></div>
+    <pre class="err" id="err" role="alert" hidden></pre>
+    <div class="out" id="out" tabindex="0" aria-label="Result"><table><thead><tr><th scope="col">quarter</th><th scope="col" class=n>share_new_pct</th><th scope="col" class=n>new_system_billion_eur</th><th scope="col" class=n>total_billion_eur</th><th scope="col" class=n>funds_in_new_system</th></tr></thead><tbody><tr><td>2025Q1</td><td class="n bar"><i style="width:0.8%"></i><span>0.8</span></td><td class=n>13.1</td><td class=n>1,600.4</td><td class=n>4</td></tr><tr><td>2025Q2</td><td class="n bar"><i style="width:0.9%"></i><span>0.9</span></td><td class=n>15.1</td><td class=n>1,611.2</td><td class=n>5</td></tr><tr><td>2025Q3</td><td class="n bar"><i style="width:1.1%"></i><span>1.1</span></td><td class=n>18.0</td><td class=n>1,637.9</td><td class=n>6</td></tr><tr><td>2025Q4</td><td class="n bar"><i style="width:1.4%"></i><span>1.4</span></td><td class=n>22.1</td><td class=n>1,631.0</td><td class=n>8</td></tr><tr><td>2026Q1</td><td class="n bar"><i style="width:33.9%"></i><span>33.9</span></td><td class=n>554.5</td><td class=n>1,633.3</td><td class=n>32</td></tr><tr><td>2026Q2</td><td class="n bar"><i style="width:34.9%"></i><span>34.9</span></td><td class=n>604.5</td><td class=n>1,732.7</td><td class=n>36</td></tr><tr><td>2026Q3</td><td class="n bar"><i style="width:35.9%"></i><span>35.9</span></td><td class=n>594.4</td><td class=n>1,655.4</td><td class=n>44</td></tr></tbody></table></div>
+  </section>
+
+  <div class="cards">
+    <div class="card"><h2>The two tables</h2><p><code>new_system</code>: funds in the new system, since Q1 2025.</p><p><code>old_system</code>: funds in the old system, since Q1 2015.</p><p>Both have the columns <code>fund</code>, <code>measure</code>, <code>quarter</code> and <code>value</code>. Together they have 62,719 rows. Amounts are in thousands of euros.</p></div>
+    <div class="card"><h2>How the answer is checked</h2><p>A separate calculation in Python gives the same results for the three example queries.</p><p>DNB <a href="https://www.dnb.nl/en/general-news/news-2026/news-update-pension-transition-and-pension-fund-funding-ratios-2026q3/">reported</a> €566 billion of €1,630 billion for the same date, which is 35%. That news item uses another DNB table and leaves out ring-fenced funds.</p></div>
+    <div class="card"><h2>Good to know</h2><p>44 names are in the new system. DNB lists some ring-fenced parts of a general pension fund (“Kring”) as separate names.</p><p>Two names are in both tables: Media PNO and Kring flexible regeling. Each amount counts in the system where DNB reports it.</p></div>
+  </div>
+
+  <section class="model" aria-labelledby="how">
+    <h2 id="how">How the first query works</h2>
+    <ol class="steps">
+      <li><code>WITH investments AS (…)</code> keeps only the investment rows and puts the two tables under each other with <code>UNION ALL</code>.</li>
+      <li><code>FILTER (WHERE system = 'new')</code> adds up only the money in the new system.</li>
+      <li><code>SUM(value)</code> without a filter adds up both systems. The share is the first number divided by the second.</li>
+      <li><code>GROUP BY quarter</code> gives one row for each quarter.</li>
+    </ol>
+  </section>
+
+  <p class="note">Source: De Nederlandsche Bank, <a href="https://www.dnb.nl/en/statistics/data-search/#/details/individual-pension-fund-data-quarter/dataset/54946461-ebfb-42b1-9479-fa56b72d6b1a">Individual pension fund data (Quarter)</a>, table 8.18, published 10 December 2026, CC BY 4.0. The values are not changed. DNB plans the next update for 11 March 2027. The queries run in your browser with DuckDB. Your changes are not saved or sent anywhere.</p>
+</main>
+
+<footer>
+    <div class="wrap">
+        <span>© <span id="year"></span> Rodrigo Flores Ayala · Amsterdam</span>
+    </div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+
+/* Mobile menu */
+const menuBtn = $("menuToggle"), menu = $("menuPanel");
+const setMenu = open => { menu.hidden = !open; menuBtn.setAttribute("aria-expanded", open); menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu"); document.body.classList.toggle("menu-open", open); };
+menuBtn.addEventListener("click", e => { e.stopPropagation(); setMenu(menu.hidden); });
+menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+document.addEventListener("click", e => { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
+addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu(false); });
+
+const nav = $("nav");
+const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+(function () {
+  const btn = $("themeToggle"), root = document.documentElement;
+  const sync = () => btn.setAttribute("aria-label", root.getAttribute("data-theme") === "dark" ? "Switch to light mode" : "Switch to dark mode");
+  sync();
+  btn.addEventListener("click", () => {
+    const dark = root.getAttribute("data-theme") !== "dark";
+    if (dark) root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
+    try { localStorage.setItem("theme", dark ? "dark" : "light"); } catch (e) {}
+    sync();
+  });
+})();
+
+</script>
+<script type="module">
+const QUERIES = {"share": "-- How much pension fund money is in the new system?\nWITH investments AS (\n  SELECT 'new' AS system, fund, quarter, value\n  FROM new_system\n  WHERE measure LIKE 'Investments for%'\n  UNION ALL\n  SELECT 'old' AS system, fund, quarter, value\n  FROM old_system\n  WHERE measure LIKE 'Investments for%'\n)\nSELECT\n  quarter,\n  ROUND(100 * SUM(value) FILTER (WHERE system = 'new') / SUM(value), 1) AS share_new_pct,\n  ROUND(SUM(value) FILTER (WHERE system = 'new') / 1e6, 1) AS new_system_billion_eur,\n  ROUND(SUM(value) / 1e6, 1) AS total_billion_eur,\n  COUNT(DISTINCT fund) FILTER (WHERE system = 'new') AS funds_in_new_system\nFROM investments\nWHERE quarter >= '2025Q1'\nGROUP BY quarter\nORDER BY quarter;", "moved": "-- Funds in the new system. The table starts in Q1 2025, so 2025Q1 can also mean earlier\nWITH totals AS (\n  SELECT fund, quarter, SUM(value) / 1e6 AS billion_eur\n  FROM new_system\n  WHERE measure LIKE 'Investments for%'\n  GROUP BY fund, quarter\n)\nSELECT\n  fund,\n  MIN(quarter) AS first_quarter_in_table,\n  ROUND(MAX(billion_eur) FILTER (WHERE quarter = '2026Q3'), 1) AS billion_eur_2026q3\nFROM totals\nGROUP BY fund\nORDER BY billion_eur_2026q3 DESC, fund;", "left": "-- The 10 largest funds in the old system\nWITH totals AS (\n  SELECT fund, SUM(value) / 1e6 AS billion_eur\n  FROM old_system\n  WHERE measure LIKE 'Investments for%'\n    AND quarter = '2026Q3'\n  GROUP BY fund\n)\nSELECT\n  RANK() OVER (ORDER BY billion_eur DESC) AS position,\n  fund,\n  ROUND(billion_eur, 1) AS billion_eur,\n  ROUND(100 * billion_eur / SUM(billion_eur) OVER (), 1) AS share_of_old_system_pct\nFROM totals\nORDER BY billion_eur DESC\nLIMIT 10;"};
+const V = "1.33.1-dev57.0", CDN = "https://cdn.jsdelivr.net/npm/@duckdb/duckdb-wasm@" + V + "/dist/";
+const $ = id => document.getElementById(id), q = $("q"), hl = $("hl"), run = $("run"), state = $("state"), err = $("err"), out = $("out");
+const firstTable = out.innerHTML; let chosen = "share", db = null, conn = null, worker = null, job = 0;
+
+/* Colours for the query */
+const WORD = /(--[^\n]*)|('(?:[^']|'')*')|\b(WITH|AS|SELECT|FROM|WHERE|LIKE|UNION|ALL|DISTINCT|FILTER|GROUP|ORDER|BY|DESC|ASC|LIMIT|OVER|PARTITION|AND|OR|NOT|IN|IS|NULL|ON|JOIN|LEFT|RIGHT|FULL|INNER|USING|HAVING|QUALIFY|CASE|WHEN|THEN|ELSE|END|BETWEEN|COUNT|SUM|ROUND|MIN|MAX|AVG|MEDIAN|RANK|ROW_NUMBER|LAG|LEAD)\b/gi;
+function paint() {
+  const t = q.value; let at = 0; hl.textContent = "";
+  for (const m of t.matchAll(WORD)) {
+    hl.append(t.slice(at, m.index)); const s = document.createElement("span");
+    s.className = m[1] ? "c" : m[2] ? "s" : "k"; s.textContent = m[0]; hl.append(s); at = m.index + m[0].length;
+  }
+  hl.append(t.slice(at) + "\n"); scroll();
+}
+function scroll() { hl.style.display = "inline-block"; hl.style.transform = `translate(${-q.scrollLeft}px,${-q.scrollTop}px)`; }
+q.addEventListener("input", paint); q.addEventListener("scroll", scroll);
+q.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); go(); } });
+
+async function start() {
+  if (conn) return;
+  const duck = await import("./js/duckdb-" + V + ".js");
+  const b = await duck.selectBundle({ mvp: { mainModule: CDN + "duckdb-mvp.wasm", mainWorker: CDN + "duckdb-browser-mvp.worker.js" }, eh: { mainModule: CDN + "duckdb-eh.wasm", mainWorker: CDN + "duckdb-browser-eh.worker.js" } });
+  const url = URL.createObjectURL(new Blob([`importScripts("${b.mainWorker}");`], { type: "text/javascript" }));
+  worker = new Worker(url); db = new duck.AsyncDuckDB(new duck.VoidLogger(), worker);
+  await db.instantiate(b.mainModule); URL.revokeObjectURL(url);
+  await db.open({ query: { castBigIntToDouble: true, castDecimalToDouble: true } });
+  const c = await db.connect();
+  for (const s of ["old", "new"]) {
+    const r = await fetch("data/pension-" + s + ".csv"); if (!r.ok) throw new Error("The data could not be loaded.");
+    await db.registerFileText(s + ".csv", await r.text());
+    await c.query(`CREATE TABLE ${s}_system AS SELECT * FROM read_csv('${s}.csv', header = true, columns = {'fund': 'VARCHAR', 'measure': 'VARCHAR', 'quarter': 'VARCHAR', 'value': 'DOUBLE'})`);
+  }
+  conn = c;
+}
+function stop() { if (worker) worker.terminate(); worker = db = conn = null; }
+
+function show(t) {
+  const names = t.schema.fields.map(f => f.name), rows = t.toArray().slice(0, 200), el = (n, x, c) => { const e = document.createElement(n); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+  const cols = names.map((_, i) => rows.map(r => [...r][i][1]));
+  const num = cols.map(c => c.some(v => v != null) && c.every(v => v == null || typeof v === "number" || typeof v === "bigint"));
+  const dec = cols.map((c, i) => num[i] && c.some(v => v != null && !Number.isInteger(Number(v))) ? Math.min(2, Math.max(1, ...c.filter(v => v != null).map(v => (String(v).split(".")[1] || "").length))) : 0);
+  const table = el("table"), h = el("tr"), body = el("tbody"), head = el("thead");
+  names.forEach((n, i) => { const e = el("th", n, num[i] ? "n" : ""); e.scope = "col"; h.append(e); }); head.append(h);
+  rows.forEach((_, r) => {
+    const tr = el("tr");
+    names.forEach((n, i) => {
+      const v = cols[i][r];
+      if (n === "share_new_pct" && num[i] && v >= 0 && v <= 100) { const td = el("td", null, "n bar"), b = el("i"); b.style.width = v + "%"; td.append(b, el("span", Number(v).toFixed(dec[i]))); tr.append(td); return; }
+      tr.append(el("td", v == null ? "–" : num[i] ? Number(v).toLocaleString("en-GB", { minimumFractionDigits: dec[i], maximumFractionDigits: dec[i] }) : String(v), num[i] ? "n" : ""));
+    }); body.append(tr);
+  });
+  table.append(head, body); out.replaceChildren(table); out.scrollTop = 0; return t.numRows;
+}
+async function go() {
+  if (run.disabled) return; const me = ++job; run.disabled = true; err.hidden = true;
+  try {
+    if (!conn) { state.textContent = "Loading the database…"; await start(); if (me !== job) return; }
+    state.textContent = "Running…"; const t0 = performance.now(), t = await conn.query(q.value); if (me !== job) return;
+    const ms = Math.round(performance.now() - t0), n = show(t);
+    state.textContent = (n === 1 ? "1 row" : n.toLocaleString("en-GB") + " rows") + (n > 200 ? ", first 200 shown" : "") + ", " + ms + " ms";
+  } catch (e) {
+    if (me !== job) return; const loaded = !!conn; if (!loaded) stop();
+    err.textContent = loaded ? String(e.message || e) : "The database could not be loaded. Check your internet connection and try again."; err.hidden = false; state.textContent = "The result below is from the last query that worked.";
+  }
+  run.disabled = false;
+}
+function choose(k) { chosen = k; q.value = QUERIES[k]; q.scrollTop = q.scrollLeft = 0; paint(); document.querySelectorAll(".qb").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === k)); }
+run.addEventListener("click", go);
+document.querySelectorAll(".qb").forEach(b => b.addEventListener("click", () => { choose(b.dataset.q); go(); }));
+/* Reset also stops a query that takes too long and loads the original tables again */
+$("reset").addEventListener("click", () => { job++; stop(); run.disabled = false; err.hidden = true; choose("share"); out.innerHTML = firstTable; state.textContent = "Back to the first query and result."; });
+choose("share");
+</script>
+</body>
+</html>
