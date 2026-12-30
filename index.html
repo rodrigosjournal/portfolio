@@ -92,6 +92,16 @@
         <div class="pf-car" aria-roledescription="carousel" aria-label="Power BI and Excel projects">
         <div class="pf-track">
                 <a class="pf-card" href="#" target="_blank" rel="noopener">
+                    <div class="pf-shot"><img src="img/savings-card.png?v=2" alt="€10,000 saved in October 2021 can buy 17% less in October 2026, from the Dutch Savings Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
+                    <div class="pf-info">
+                        <p class="pf-kicker"><span class="pf-tool">Power BI</span>Dutch Savings Monitor <span class="pf-open">Open the report ↗</span></p>
+                        <h3>What can your savings still buy?</h3>
+                        <p>Choose an amount, a month and one of 27 products, from coffee to rent. Made with SQL and Power BI.</p>
+                        <p class="pf-src" id="savingsUntil" hidden></p>
+                        <p class="pf-src">Data: CBS, ECB and DNB</p>
+                    </div>
+                </a>
+                <a class="pf-card" href="#" target="_blank" rel="noopener">
                     <div class="pf-shot"><img src="img/energy-card.png" alt="Average electricity price in the Netherlands for each month and hour of 2026, cheapest around 13:00, from the Energy Cost Monitor Power BI report" width="1600" height="900" loading="lazy" onerror="this.remove()"></div>
                     <div class="pf-info">
                         <p class="pf-kicker"><span class="pf-tool">Power BI</span>Energy Cost Monitor <span class="pf-open">Open the report ↗</span></p>
@@ -245,6 +255,7 @@ addEventListener("resize", () => { if (innerWidth > 900 && !menu.hidden) setMenu
 
 /* Power BI and Excel portfolio: paste the link to each live report page here, in this order */
 const REPORT_URLS = [
+  "savings.html",  /* Dutch Savings Monitor */
   "energy.html",  /* Energy Cost Monitor */
   "risk.html",  /* Form 8-K Risk Monitor */
   "trains.html",  /* Train Monitor */
@@ -282,6 +293,15 @@ fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/
     const date = new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(",", "");
     const b = document.createElement("strong"); b.textContent = date + ", " + time;
     $("energyUpdate").append("Last update: ", b); $("energyUpdate").hidden = false;
+  }).catch(() => {});
+
+/* Dutch Savings Monitor card: the last month in the data. Stays hidden if the file cannot be read */
+fetch("https://raw.githubusercontent.com/rodrigosjournal/powerbi-portfolio-data/main/data/savings/updated.csv")
+  .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(t => {
+    const [head, ...rows] = t.trim().split(/\r?\n/).map(l => l.split(",")), day = rows.map(x => x[head.indexOf("data_until")]).sort().pop();
+    const b = document.createElement("strong"); b.textContent = new Date(day.slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+    $("savingsUntil").append("Data until: ", b); $("savingsUntil").hidden = false;
   }).catch(() => {});
 
 /* Train Monitor card: the last day in the data. Stays hidden if the file cannot be read */
