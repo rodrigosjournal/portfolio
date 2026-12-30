@@ -26,10 +26,7 @@
         .rep .eyebrow { margin: 1rem 0 0.3rem; }
         .rep h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: -0.035em; }
         .rep .intro { margin: 0.7rem 0 0; color: var(--muted); font-size: 1.05rem; max-width: 85ch; }
-        .answer { margin: 1.5rem 0; padding: 1.1rem 1.35rem; border-left: 4px solid var(--blue); background: var(--tint); }
-        .answer b { display: block; color: var(--ink); font-weight: 500; font-size: clamp(1.15rem, 2vw, 1.4rem); letter-spacing: -0.02em; line-height: 1.35; }
-        .answer span { display: block; margin-top: 0.35rem; font-size: 0.93rem; }
-        .qs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.75rem; }
+        .qs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.5rem 0 0.75rem; }
         .qb { font: inherit; font-size: 0.9rem; padding: 0.45rem 0.9rem; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); color: var(--ink); cursor: pointer; }
         .qb:hover { border-color: var(--blue); } .qb[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); background: var(--tint); }
         .sql { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); }
@@ -101,8 +98,6 @@
   <h1>Which Dutch pension funds have a smaller buffer than required?</h1>
   <p class="intro">In the old pension system, a fund below its required funding ratio must normally send a <a href="https://www.dnb.nl/en/general-news/news-2020/dutch-pension-funds-expect-to-rely-on-surplus-returns-for-recovery">recovery plan</a> to De Nederlandsche Bank (DNB). This DuckDB SQL query scans the public data of DNB and finds these funds. You can change the query and run it here.</p>
 
-  <div class="answer"><b>2 of 119 funds were below their required ratio in Q3 2026: ABP and Medewerkers Apotheken.</b><span>The scan also found a value that looks wrong. In DNB's file, the required ratio of HaskoningDHV goes from 119.8% in Q2 to 119,800% in Q3.</span></div>
-
   <div class="qs" role="group" aria-label="Example questions"><button type="button" class="qb" data-q="below" aria-pressed="true">Which funds are below their required ratio?</button><button type="button" class="qb" data-q="wrong" aria-pressed="false">Which values look wrong?</button><button type="button" class="qb" data-q="share" aria-pressed="false">How much money is in the new system?</button></div>
   <section class="sql" aria-label="SQL query and result">
     <div class="left">
@@ -172,7 +167,7 @@ ORDER BY result, fund;</textarea></div>
     <p class="txt">A separate calculation in Python gives the same results for the three example queries.</p>
     <h3>Good to know</h3>
     <p class="txt">The policy funding ratio is the average funding ratio of the last 12 months. Funds in the new system are not in this check, because they have no required funding ratio in DNB's data. 119 funds in the old system have both ratios for Q3 2026.</p>
-    <p class="txt">The 300% limit is my own choice to find mistakes. The highest policy funding ratio in the data is 282.8%.</p>
+    <p class="txt">The 300% limit is my own choice to find mistakes. The required ratio of HaskoningDHV was 119.8% in Q2 2026. The highest policy funding ratio in the data is 282.8%.</p>
   </section>
   </div>
 
