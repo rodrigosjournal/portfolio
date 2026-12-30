@@ -156,7 +156,7 @@ ORDER BY quarter;</textarea></div>
 
   <section class="model" aria-labelledby="tab">
     <h2 id="tab">The two tables</h2>
-    <p class="lead">When a fund moves, DNB stops reporting it in <code>old_system</code> and starts reporting it in <code>new_system</code>. The example shows Zorg en Welzijn, which moved on 1 January 2026.</p>
+    <p class="lead">When a fund has moved completely, DNB stops reporting it in <code>old_system</code> and starts reporting it in <code>new_system</code>. The example shows Zorg en Welzijn, which moved on 1 January 2026.</p>
     <div class="shotbox" tabindex="0" aria-label="Rows of the two tables"><img src="img/pension-tables.png" width="1500" height="923" loading="lazy" alt="DuckDB output for the fund Zorg en Welzijn. In old_system the investments for the pension funds risk are 252,011,813 in 2025Q4. In new_system the investments for the members risk are 253,353,184 in 2026Q1."></div>
     <p class="key">Output of the DuckDB program. Amounts are in thousands of euros, so 257788037 is €258 billion.</p>
     <table class="cols"><thead><tr><th scope="col">Table</th><th scope="col">What is in it</th><th scope="col">Rows</th></tr></thead><tbody><tr><td><code>old_system</code></td><td>Funds in the old system, since Q1 2015</td><td>62,026</td></tr><tr><td><code>new_system</code></td><td>Funds in the new system, since Q1 2025</td><td>693</td></tr></tbody></table>
