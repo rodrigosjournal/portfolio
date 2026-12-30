@@ -155,7 +155,7 @@ ORDER BY result, fund;</textarea></div>
     <p class="key">Output of the DuckDB program. Amounts are in thousands of euros.</p>
     <p class="txt"><code>pension_funds</code> has the funds in the old system since Q1 2015, more than 62,000 rows. Each row is one measure of one fund in one quarter.</p>
     <h3>Where the data comes from</h3>
-    <p class="txt">Every day, GitHub asks the DNB Statistics API if there is a new quarter. The new data goes online only if it passes the checks: all rows are there, no row is there twice and the measures have the same names. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data/blob/main/scripts/fetch_pension.py">See the code</a>.</p>
+    <p class="txt">Every day, GitHub asks the DNB Statistics API if there is a new quarter. The new data goes online only if it passes the checks: all rows are there, no row is there twice and both ratios are in the data. <a href="https://github.com/rodrigosjournal/powerbi-portfolio-data/blob/main/scripts/fetch_pension.py">See the code</a>.</p>
   </section>
   <section class="model" aria-labelledby="how">
     <h2 id="how">How the first query works</h2>
